@@ -1,0 +1,11 @@
+file_format: "1"
+id: corvid
+name: Corvid
+type: shield
+url: https://github.com/DylanRitchings/corvid
+requires: [pro_micro]
+features:
+  - keys
+siblings:
+  - corvid_left
+  - corvid_right

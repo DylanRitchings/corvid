@@ -1,0 +1,17 @@
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: inomata137
+      url-base: https://github.com/inomata137
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: main
+      import: app/west.yml
+    # Azoteq TPS43 trackpad driver (compatible "azoteq,tps43"): power management + split peripheral support
+    - name: zmk_driver_azoteq
+      remote: inomata137
+      revision: master
+  self:
+    path: config

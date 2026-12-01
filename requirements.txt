@@ -1,0 +1,7 @@
+numpy
+shapely
+manifold3d
+trimesh
+ezdxf
+pyyaml
+matplotlib

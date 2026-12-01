@@ -1,0 +1,324 @@
+meta:
+  engine: 4.1.0
+  name: corvid
+  version: 1.0
+  author: claude
+
+units:
+  kx: U            # 19.05mm MX pitch
+  ky: U
+  kw: U - 0.5      # keycap-ish footprint for outlines
+  kh: U - 0.5
+  fgap: 0.25U      # extra gap above the F-row
+  thumb_r: 130     # thumb arc radius (mm)
+  thumb_step: -9.1 # degrees between thumb keys
+  t5_curl: -5      # extra splay on the outermost thumb key (t5), curls it in toward the palm
+  t5_r: thumb_r * thumb_step / (thumb_step + t5_curl)  # tighter radius keeps t5's spacing from t4
+  # Azoteq TPS43 trackpad (43.3 x 40.3 mm module, mounted turned 90 deg: 40.3 wide, 43.3 tall),
+  # on the plate right of the inner column, centred on the home row. Offsets are from matrix_inner_top.
+  tp_w: 40.3
+  tp_h: 43.3
+  tp_x: 0.5U + 3.5 + tp_w / 2       # 3.5 mm from the inner key edge: the raised cover's 1.9 mm wall leaves ~2 mm to the caps
+  tp_y: -1U                         # centred on inner_home
+  # board area for it: 0.5 mm above the pad (above it, only the nano's MCU area remains) and 5 mm below
+  # (room for the cover's lower screw ear, see case.py TP_*)
+  tpa_top: tp_y + tp_h / 2 + 0.5
+  tpa_bot: tp_y - tp_h / 2 - 5
+
+points:
+  zones:
+    matrix:
+      anchor:
+        shift: [100, -200]
+      key:
+        spread: kx
+        padding: ky
+      columns:
+        outer:
+          key.column_net: P21
+        pinky:
+          key.column_net: P20
+        ring:
+          key.stagger: 0.25U
+          key.column_net: P19
+        middle:
+          key.stagger: 0.125U
+          key.column_net: P18
+        index:
+          key.stagger: -0.125U
+          key.column_net: P15
+        inner:
+          key.stagger: -0.125U
+          key.column_net: P14
+      rows:
+        bottom:
+          row_net: P9
+        home:
+          row_net: P8
+        top:
+          row_net: P7
+        num:
+          row_net: P6
+        fn:
+          row_net: P5
+          padding: ky + fgap
+    thumb:
+      anchor:
+        ref: matrix_middle_bottom
+        shift: [0.3U, -1.15U]
+        rotate: 0
+      key:
+        spread: 0
+        padding: ky
+        row_net: P4
+        origin: [0, -thumb_r]
+      columns:
+        t1:
+          key.column_net: P18
+          key.splay: 4
+        t2:
+          key.column_net: P15
+          key.splay: thumb_step
+        t3:
+          key.column_net: P14
+          key.splay: thumb_step
+        t4:
+          key.column_net: P19
+          key.splay: thumb_step
+        t5:
+          key.column_net: P20
+          key.splay: thumb_step + t5_curl
+          key.origin: [0, -t5_r]
+      rows:
+        cluster:
+  mirror:
+    ref: matrix_inner_fn
+    distance: 3U + 60
+
+outlines:
+  _keys_l:
+    - what: rectangle
+      where: "-/^mirror_/"
+      asym: source
+      size: [kx, ky]
+  _mcu_l:
+    - what: rectangle
+      where:
+        ref: matrix_inner_top
+        shift: [1U + 2, 0.5U + 2]
+      asym: source
+      size: [24, 62]
+  _keys_r:
+    - what: rectangle
+      where: "/^mirror_/"
+      asym: source
+      size: [kx, ky]
+  _mcu_r:
+    - what: rectangle
+      where:
+        ref: matrix_inner_top
+        shift: [1U + 2, 0.5U + 2]
+      asym: clone
+      size: [24, 62]
+  # board area for the trackpad: MCU area's top edge down past the pad, widened to the pad's right edge
+  _tparea_l:
+    - what: rectangle
+      where:
+        ref: matrix_inner_top
+        shift: [tp_x, (tpa_top + tpa_bot) / 2]
+      asym: source
+      size: [tp_w + 1, tpa_top - tpa_bot]
+  _tparea_r:
+    - what: rectangle
+      where:
+        ref: matrix_inner_top
+        shift: [tp_x, (tpa_top + tpa_bot) / 2]
+      asym: clone
+      size: [tp_w + 1, tpa_top - tpa_bot]
+  # the trackpad module itself (case.py cuts its pocket from this)
+  trackpad_l:
+    - what: rectangle
+      where:
+        ref: matrix_inner_top
+        shift: [tp_x, tp_y]
+      asym: source
+      size: [tp_w, tp_h]
+  trackpad_r:
+    - what: rectangle
+      where:
+        ref: matrix_inner_top
+        shift: [tp_x, tp_y]
+      asym: clone
+      size: [tp_w, tp_h]
+  _raw_l:
+    - _keys_l
+    - +_mcu_l
+    - +_tparea_l
+  _raw_r:
+    - _keys_r
+    - +_mcu_r
+    - +_tparea_r
+  _fat_l:
+    - what: outline
+      name: _raw_l
+      expand: 8
+      joints: 0
+  _fat_r:
+    - what: outline
+      name: _raw_r
+      expand: 8
+      joints: 0
+  board_l:
+    - what: outline
+      name: _fat_l
+      expand: -6
+      joints: 0
+  board_r:
+    - what: outline
+      name: _fat_r
+      expand: -6
+      joints: 0
+  # switch cutouts for preview / plate
+  plate_holes_l:
+    - what: rectangle
+      where: "-/^mirror_/"
+      asym: source
+      size: 14
+  plate_holes_r:
+    - what: rectangle
+      where: "/^mirror_/"
+      asym: source
+      size: 14
+
+# One reversible PCB for both halves. As drawn (left geometry) with the parts on the back (B) it is the
+# left half; flipped over with the parts on the front (F) it is the right half. Everything on the
+# "nano side" has a copy on each side; populate only the side that faces down.
+#
+# Flipping swaps the nano's two pin rows, so nice_nano_rev gives each pad its own net:
+#   GPIO pads keep the left-build names; the right firmware uses the mirrored pins (see the ZMK overlay).
+#   RAW: R1 on the left, L1 on the right. Each side's own power switch feeds only its pad.
+#   GND: R2 on the left, L2 on the right. Both are tied to GND, which grounds the unused RX pin.
+#   Reset: the button bridges R3 and L3 (RST + GND on either build).
+#   VCC: R4 on the left, L4 (VCC_RIGHT) on the right. They only feed the trackpad, each through its own
+#   solder jumper (JP1 on B, JP2 on F): bridge ONLY the one on the side you populate, or VCC meets GND.
+#   Trackpad: SDA/SCL/RDY/RST on the free pads P2/P3/P16/P10 (pins 21/20/8/9 on the right).
+pcbs:
+  reversible:
+    outlines:
+      main:
+        outline: board_l
+    footprints:
+      keys:
+        what: mx_hotswap_rev
+        where: "-/^mirror_/"
+        asym: source
+        params:
+          from: "{{column_net}}"
+          to: "{{colrow}}"
+      diode:
+        what: diode
+        where: "-/^mirror_/"
+        asym: source
+        adjust:
+          shift: [0, -4.8]
+        params:
+          from: "{{colrow}}"
+          to: "{{row_net}}"
+      mcu:
+        what: nice_nano_rev
+        asym: source
+        where:
+          ref: matrix_inner_fn
+          shift: [1U + 2, 0.5U + 2 - 22.9]
+          rotate: -90
+        params:
+          L1: RAW_RIGHT
+          L2: GND
+          L3: RST_RIGHT
+          L4: VCC_RIGHT
+      # B copies come first so the left half's parts are T1/B1 (case.py reads those)
+      power_b:
+        what: slider
+        asym: source
+        where: &power_at
+          ref: matrix_inner_home
+          shift: [tp_x + tp_w / 2 + 0.3, 0.5U + 2]   # 2.2 mm inside the board's inner edge
+          rotate: -90
+        params:
+          side: B
+          from: BAT_P
+          to: RAW
+      power_f:
+        what: slider
+        asym: source
+        where: *power_at
+        params:
+          side: F
+          from: BAT_P
+          to: RAW_RIGHT
+      battery:
+        what: jstph_rev
+        asym: source
+        where:
+          ref: matrix_inner_home
+          shift: [1U + 4, 0.5U - 3]
+          rotate: -90
+        params:
+          pos: BAT_P
+          neg: GND
+      reset_b:
+        what: button
+        asym: source
+        where: &reset_at
+          ref: matrix_inner_home
+          shift: [1U + 2, 22.5]
+          rotate: 90
+        params:
+          side: B
+          from: RST
+          to: RST_RIGHT
+      reset_f:
+        what: button
+        asym: source
+        where: *reset_at
+        params:
+          side: F
+          from: RST
+          to: RST_RIGHT
+      # TPS43 trackpad: solder holes beside the nano + one VCC jumper per side
+      trackpad:
+        what: tp_header_rev
+        asym: source
+        where:
+          ref: matrix_inner_top
+          shift: [tp_x + 9, tp_y - 2]   # under the pad
+          rotate: -90
+        params:
+          RDY: P16
+          SDA: P2
+          GND: GND
+          VDD: TP_VCC
+          SCL: P3
+          RST: P10
+      tp_vcc_b:
+        what: jumper
+        asym: source
+        where:
+          ref: matrix_inner_top
+          shift: [tp_x + 9, tp_y + 11]
+        params:
+          designator: JP
+          side: B
+          from: VCC
+          to: TP_VCC
+      tp_vcc_f:
+        what: jumper
+        asym: source
+        where:
+          ref: matrix_inner_top
+          shift: [tp_x + 9, tp_y + 8]
+        params:
+          designator: JP
+          side: F
+          from: VCC_RIGHT
+          to: TP_VCC

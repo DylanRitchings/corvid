@@ -1,0 +1,8 @@
+# ZMK build matrix, used by .github/workflows/build.yml (ZMK main = Zephyr 4.1: board is nice_nano//zmk)
+include:
+  - board: nice_nano//zmk
+    shield: corvid_left
+  - board: nice_nano//zmk
+    shield: corvid_right
+  - board: nice_nano//zmk
+    shield: settings_reset
