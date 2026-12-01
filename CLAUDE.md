@@ -132,6 +132,8 @@ below the pad top come from photos (+-5 mm): re-measure before printing.
   `.github/workflows/build.yml` → zmkfirmware/zmk build-user-config.yml@main). Shield `corvid` left/right,
   board `nice_nano//zmk` (ZMK main, Zephyr 4.1). Every push touching config/ or build.yaml builds; the .uf2 files
   are in the run's `firmware` artifact. Check with `gh run list` / `gh run view`.
+  Kconfig goes in `config/corvid.conf` (ZMK ignores a .conf in the shield dir unless it's named corvid_left/right):
+  check the log's "Merged configuration" lines and the Kconfig dump for CONFIG_INPUT_TPS43=y.
   row-gpios/col-gpios live in the overlays: the right one uses the
   mirrored pins (rows 18,15,14,16,10,19; cols inner→outer 7,6,5,4,3,2) and col-offset 6.
   Matrix transform order: rows 0–4 left→right across both halves, then thumbs L t1..t5, R t5..t1.
