@@ -11,7 +11,8 @@ edit the sources and regenerate, never hand-edit generated files (except routing
       gerbers in `gerbers/reversible_gerbers.zip`. Not yet fabricated or tested.
 - [x] 2026-12-01: t5 curled in (hand test on the A4 print), TPS43 trackpad support on both halves (beside the
       home row), battery bay for ~1000 mAh, re-routed.
-- [ ] Trackpad: firmware not build-tested; bench-test a TPS43 on a spare nice!nano before fabbing if possible.
+- [x] 2026-12-01: firmware builds on GitHub Actions (both halves, trackpad driver + split pointing compiled in).
+- [ ] Trackpad: not hardware-tested; bench-test a TPS43 on a spare nice!nano before fabbing if possible.
       Wire it in the TP1 holes' order (from the datasheet). Unknown: whether AliExpress modules include an FFC cable.
 - [ ] No copper pours near the nice!nano (MCU1) — it sits under the PCB; a pour kills Bluetooth range.
 - [ ] Optional: JLCPCB/PCBWay assembly files (BOM + CPL) for the SMD parts.
