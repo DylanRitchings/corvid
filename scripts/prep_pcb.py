@@ -22,15 +22,7 @@ pos = fps['MCU1'].GetPosition()
 # The F and B power switches share the same two peg holes: drop T2's copies so the drill file has no duplicates.
 for p in [p for p in fps['T2'].Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH]:
     fps['T2'].Delete(p)
-for layer, mirror, side in [(pcbnew.B_SilkS, True, 'LEFT'), (pcbnew.F_SilkS, False, 'RIGHT')]:
-    t = pcbnew.PCB_TEXT(b)
-    t.SetText(f'Corvid 5x6+5  {side} HALF\nsolder nano, switch, JST, reset,\ndiodes + sockets on THIS side')
-    t.SetPosition(pcbnew.VECTOR2I(pos.x, pos.y))
-    t.SetLayer(layer); t.SetMirrored(mirror)
-    t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.0)))
-    t.SetTextThickness(pcbnew.FromMM(0.15))
-    t.SetTextAngleDegrees(90)
-    b.Add(t)
+# board text, RAW marks and jumper labels: scripts/silk.py (build.sh runs it after this)
 
 dst = os.path.join(PCB, f'{NAME}.kicad_pcb')
 b.Save(dst)

@@ -24,6 +24,7 @@ if [[ ${1:-} == --reroute ]]; then
     grep -E 'Found [1-9]|violation' out/drc.rpt || true
   done
 fi
+quiet "$KPY" scripts/silk.py
 "$KPY" scripts/check_pcb_sync.py 2>&1 | grep -vE 'wxApp|image handler'; [[ ${PIPESTATUS[0]} == 0 ]]
 
 echo '== PCB: DRC, gerbers, renders'

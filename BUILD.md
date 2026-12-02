@@ -44,7 +44,11 @@ the right half. **Every part goes on the side that faces down.** The key switche
 Ignore the empty copy of each footprint on the top side.
 
 1. [ ] Hot-swap sockets and diodes (diode stripe toward the line on the silkscreen).
-2. [ ] nice!nano sockets, then the nano. Its parts face away from the board.
+2. [ ] nice!nano sockets, then the nano. **Its chips must face AWAY from the board** (out of the bottom of the
+       keyboard), on the side the silkscreen says "NANO: CHIPS FACE OUT". Chips-in swaps the pin rows and the power
+       switch then puts battery voltage on the TX pin (P0.06, 3.6 V max): that can kill the nano. The "RAW" mark on
+       the silkscreen is the pad that must meet the nano's RAW pin. Nanos pre-soldered with the chips facing the PCB
+       (as on a normal Corne) must be desoldered and re-fitted: pins/sockets on the side opposite the chips.
 3. [ ] **Power check with no battery:** with a multimeter, make sure there is no short between the positive
        pins (RAW, VCC, battery +) and ground.
 4. [ ] Power from USB. Short each socket's two contacts with tweezers one at a time: every key should register.
@@ -86,6 +90,8 @@ Ignore the empty copy of each footprint on the top side.
 ## 6b. OLED display (optional, later)
 
 - [ ] The board has four holes (GND, VCC, SCL, SDA) at the non-USB end of the nano area. Leave them empty for now.
+      Their joints sit just under the nano's board, so with the nano fitted add the display from the top face:
+      solder four short wires into the holes from the top side (or fit a header before the nano and trim it flush).
 - [ ] To add a display later you need a reprinted top shell with a window (not designed yet) and a firmware change.
       Wire by the names printed on the module, since some swap GND and VCC. Bridge the same solder jumper as for the trackpad.
 

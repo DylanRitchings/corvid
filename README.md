@@ -131,7 +131,7 @@ A step-by-step checklist is in [`BUILD.md`](BUILD.md).
 
 ## PCB status
 `pcb/reversible.kicad_pcb` is autorouted with Freerouting (`scripts/route.py`). KiCad DRC reports 0 errors and 0 unconnected items. The remaining warnings are all expected:
-- 70 hole-to-hole warnings: each key's two 3 mm socket holes overlap the mirrored pair, as on every reversible MX hot-swap board
+- 70 hole-to-hole warnings (fab note: these are intentional figure-8 slots, not an error; DRC for them is a known pass): each key's two 3 mm socket holes overlap the mirrored pair, as on every reversible MX hot-swap board
 - silk-over-copper
 - two 1.7 mm dangling stubs
 
