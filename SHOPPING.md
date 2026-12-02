@@ -10,11 +10,11 @@ Notes for each numbered item are under its table.
 | --- | --- | --------------------------------------- | ------ |
 | 1   | 5   | PCB (`gerbers/reversible_gerbers.zip`)  | 25–45  |
 | 2   | 2   | nice!nano low-profile socket kit        | 12–18  |
-| 3   | 100 | Kailh MX hot-swap sockets               | 8–12   |
-| 4   | 100 | 1N4148W diodes, SOD-123                 | 2–4    |
-| 5   | 10  | MSK-12C02 SMD slide switch              | 2–3    |
-| 6   | 10  | JST-PH 2.0 side-entry, S2B-PH-K         | 2–4    |
-| 7   | 10  | 6 × 6 mm low-profile SMD tactile switch | 2–4    |
+| 3   | 70  | Kailh MX hot-swap sockets               | 8–12   |
+| 4   | 70  | 1N4148W diodes, SOD-123                 | 2–4    |
+| 5   | 2   | MSK-12C02 SMD slide switch              | 2–3    |
+| 6   | 2   | JST-PH 2.0 side-entry, S2B-PH-K         | 2–4    |
+| 7   | 2   | 6 × 6 mm low-profile SMD tactile switch | 2–4    |
 | 8   | 2   | LiPo 503450, ~1000 mAh, JST-PH 2.0 plug | 14–22  |
 | 9   | 1   | M2 self-tapping screw assortment        | 5–8    |
 | 10  | 8   | 10 mm round rubber bumpons              | 3–5    |
@@ -23,7 +23,8 @@ Notes for each numbered item are under its table.
 1. 2-layer, 1.6 mm, any colour, JLCPCB / PCBWay. One design for both halves (5 = 2 + 3 spares).
    Over 100 × 100 mm, so not the cheapest tier.
 2. Mill-Max 315-43-112-41-003000 strips (4 × 12-pin per kit) + matching pins.
-3. Need 70. 4. Need 70. 5. Need 2 (power). 6. Need 2 (battery). 7. Need 2 (reset, Alps SKQG footprint).
+3. Qty is what the build needs; shops sell 3–7 in packs (usually 10+), so buy a pack if you have none, and
+   skip any you already have. 5 = power, 6 = battery, 7 = reset (Alps SKQG footprint).
 4. Max 50 × 34 × **5 mm thick**; smaller fits. **Check plug polarity** vs the + on the silkscreen.
 5. 14 × M2 × 8–10 (case) + 4 × M2 × 12 pan/cheese head (trackpad covers).
 
