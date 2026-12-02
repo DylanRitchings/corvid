@@ -194,7 +194,8 @@ outlines:
 # left half; flipped over with the parts on the front (F) it is the right half. Everything on the
 # "nano side" has a copy on each side; populate only the side that faces down.
 #
-# Flipping swaps the nano's two pin rows, so nice_nano_rev gives each pad its own net:
+# The nano hangs under the PCB (down side) with its chips facing the PCB; nice_nano_rev puts its RAW row
+# where that orientation needs it. Flipping swaps the nano's two pin rows, so nice_nano_rev gives each pad its own net:
 #   GPIO pads keep the left-build names; the right firmware uses the mirrored pins (see the ZMK overlay).
 #   RAW: R1 on the left, L1 on the right. Each side's own power switch feeds only its pad.
 #   GND: R2 on the left, L2 on the right. Both are tied to GND, which grounds the unused RX pin.

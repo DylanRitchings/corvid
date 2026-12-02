@@ -41,16 +41,16 @@ Do these checks before soldering anything.
 ## 3. Soldering order (do each half separately)
 
 The board is reversible. With "LEFT HALF" facing down it is the left half. Flip it so "RIGHT HALF" faces down for
-the right half. **Every part goes on the side that faces down, except the nano** (top side, step 2). The key
-switches go in from the top.
+the right half. **Every part goes on the side that faces down**, the nano included. The key switches go in from
+the top.
 Ignore the empty copy of each footprint on the top side.
 
 1. [ ] Hot-swap sockets and diodes (diode stripe toward the line on the silkscreen).
-2. [ ] nice!nano sockets on the **top** side (the one exception: the nano goes on the side facing up, like a
-       normal Corne), soldered from below. Then the nano, **chips facing the PCB**, USB toward "USB". Its RAW pin
-       must land on the pad marked **RAW L** (left half) or **RAW R** (right half). Upside down (chips facing up), the
-       pin rows swap and the power switch puts battery voltage on the TX pin (P0.06, 3.6 V max): that can kill it.
-       Measure the gap from the PCB to the nano's underside and set `NANO_LIFT` in `scripts/case.py` (default 5 mm).
+2. [ ] nice!nano sockets on the down side, then the nano hanging under the board with its **chips facing the PCB**
+       (pins out of the chip side, as on a normal Corne), USB toward "USB". Its RAW pin must land on the pad marked
+       **RAW**. The other way round (chips facing away), the pin rows swap and the power switch puts battery voltage
+       on the TX pin (P0.06, 3.6 V max): that can kill it. The case assumes ~4.4 mm from the PCB to the nano's chip
+       side (`NANO_LIFT` in `scripts/case.py`).
 3. [ ] **Power check with no battery:** with a multimeter, make sure there is no short between the positive
        pins (RAW, VCC, battery +) and ground.
 4. [ ] Power from USB. Short each socket's two contacts with tweezers one at a time: every key should register.
@@ -89,15 +89,15 @@ Ignore the empty copy of each footprint on the top side.
 - [ ] **Case bolts (per half):** 6 M2 × 8 standoffs screwed to the bottom plate (M2 × 4–5 from below), PCB on top,
       then the top shell, then 6 M2 × 8 screws down through the plate into the standoffs. If your standoffs are not
       8 mm, set `STANDOFF_H` in `scripts/case.py` and re-run before printing.
-- [ ] M2 self-tapping screws for the covers only: 4 × 12 mm (trackpad covers) and 4 × 6 mm (nano covers).
+- [ ] M2 × 12 self-tapping screws for the trackpad covers (2 each).
 - [ ] Rubber feet in the four recesses on each half.
 
 ## 6b. OLED display (optional, later)
 
 - [ ] The board has four holes (GND, VCC, SCL, SDA) just past the nano's non-USB end, clear of its board. Leave them
-      empty for now. Later: unplug the nano, solder a header in from the top, and the module lies over the nano
-      (Corne style).
-- [ ] To add a display later you need a reprinted nano cover with a window (not designed yet) and a firmware change.
+      empty for now. Later: unplug the nano (its socket's solder joints don't cover the holes), solder the module's
+      header in from the top; the module sits on top of the board over the nano area.
+- [ ] To add a display later you need a reprinted top shell with a window (not designed yet) and a firmware change.
       Wire by the names printed on the module, since some swap GND and VCC. Bridge the same solder jumper as for the trackpad.
 
 ## 7. Known unknowns (most likely to go wrong)

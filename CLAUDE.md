@@ -2,8 +2,9 @@
 
 Repo: github.com/DylanRitchings/corvid (public). Name "Corvid" (was "Corne+" / corne_plus).
 Split ergonomic keyboard: Corne 6×3 alpha block + number row + F-row + a 5-key curved thumb fan per half
-(35 keys/half, 70 total). Hot-swap MX, wireless nice!nano v2 socketed ON TOP of the PCB (chips facing the PCB, user's
-choice, 2026-12-02; it has its own printed cover), ZMK firmware,
+(35 keys/half, 70 total). Hot-swap MX, wireless nice!nano v2 socketed UNDER the PCB with its chips facing the PCB
+(the user's nanos have pins out of the chip side; 2026-12-02 the footprint's pin rows were swapped for this
+instead of desoldering), ZMK firmware,
 3D-printed case (top shell with integrated plate + bottom plate). Everything is generated from source —
 edit the sources and regenerate, never hand-edit generated files (except routing in KiCad, see below).
 
@@ -16,8 +17,9 @@ edit the sources and regenerate, never hand-edit generated files (except routing
 - [ ] Trackpad: not hardware-tested; bench-test a TPS43 on a spare nice!nano before fabbing if possible.
       Wire it in the TP1 holes' order (from the datasheet). Unknown: whether AliExpress modules include an FFC cable.
 - [ ] No copper pours near the nice!nano (MCU1); a pour kills Bluetooth range.
-- [x] `NANO_LIFT` 4.4 (user: ~7.6 mm nano top to PCB underside, rough). Nano top ends ~1 mm above the plate top,
-      so a cover can't be part of the plate-down-printed shell: separate cover (or an open window) is required.
+- [x] `NANO_LIFT` 4.4 = PCB to the nano's chip side (user: ~7.6 mm from the nano's back to the far side of the
+      PCB, rough). Under the PCB its back is ~2 mm above the bottom plate. (On top it would stick ~1 mm above the
+      plate and need a separate cover: tried, user preferred underneath.)
 - [ ] Standoffs: user has 15 mm; recommended buying M2 × 8 (SHOPPING.md "Still to order"). STANDOFF_H stays 8.
 - [ ] Optional: JLCPCB/PCBWay assembly files (BOM + CPL) for the SMD parts.
 - [ ] Test-print one top shell and check switch fit (SW_HOLE in case.py) before printing everything.
@@ -82,8 +84,9 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
   cols outer→inner = 21, 20, 19, 18, 15, 14; rows fn=5, num=6, top=7, home=8, bottom=9, thumb=4.
   Thumbs t1..t5 use cols 18, 15, 14, 19, 20.
 - Reversible: left half = parts on B, right half = board flipped, parts on F. Nano always socketed on the
-  UP side, components facing the PCB (electrically identical to "down side, chips away": the chips point down
-  either way; chips-up would swap the rows and put BAT on TX). On the right every pad meets the opposite row's pin
+  DOWN side, components facing the PCB (pins out of the chip side). `nice_nano_rev` puts the R row (RAW...) at
+  local y −7.62 for that; ergogen's promicro (chips facing away) has it at +7.62. Mounting the nano the other way
+  round swaps the rows and puts BAT on TX. On the right every pad meets the opposite row's pin
   (21↔2, 20↔3, 19↔4, 18↔5, 15↔6, 14↔7, 16↔8, 10↔9, RAW↔TX, GND↔RX, RST↔GND, VCC↔GND).
   GPIO pads carry left-build net names; the right ZMK overlay uses the partner pins.
 - Power: JST1 (3-hole, either side) BAT_P/GND → T1 (slider, B) → RAW pad R1, or T2 (slider, F) → RAW_RIGHT pad L1.
@@ -96,20 +99,18 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
   ~2.7 mA touching / tens of µA idle; powered from switched VCC so ZMK cuts it on sleep. Battery bay was
   enlarged to ~1000 mAh (2026-12-01) to cover the trackpad's draw.
 - Optional OLED: `oled_header_rev` (DISP1), 4 through-hole holes GND/VCC/SCL/SDA at 2.54 mm just past the nano's non-USB
-  end (1.5 mm clear of its board, so a header fits beside the socketed nano; module lies over it). SDA/SCL = the
-  trackpad's P2/P3 nets, VCC = TP_VCC (same solder jumper). Case (nano cover window) and ZMK display config are NOT done yet.
+  end (1.5 mm clear of its board). SDA/SCL = the trackpad's P2/P3 nets, VCC = TP_VCC (same solder jumper).
+  Case (plate window) and ZMK display config are NOT done yet.
 - Hot-swap Kailh MX sockets and diodes (SOD-123 / THT combo footprint) on both sides.
 - pcbnew SWIG quirk: delete items with `Delete()`, not `Remove()`, or later objects come back as raw SwigPyObject.
 
 ## Case (scripts/case.py) — key parameters at the top of the file
-- Z stack: bottom plate 0–2, space under PCB 2–10 (battery + hot-swap sockets), PCB 10–11.6,
+- Z stack: bottom plate 0–2, space under PCB 2–10 (nano + battery + hot-swap sockets), PCB 10–11.6,
   plate top 16.6 (MX: 5 mm above PCB). Plate 1.5 mm at switch clips + 2 mm ribs between switches.
 - `STANDOFF_H` 8 (user's M2 F-F standoffs; `PCB_BOT` = BOTTOM_T + it), `SW_HOLE` 14.05, `SW_POCKET` 15.6, `WALL` 2.6, `CLEAR` 0.5,
-  `SCREW_HOLE` 1.8 (M2 self-tap; 3.2 for heat-set inserts), `NANO_LIFT` (PCB top to nano underside, measure).
-- Nano cover (`NANO_*`, `nano_geom`, `covers`, `build_cover(side, 'nano')`): opening = nano + OLED holes + 1 mm,
-  clipped to the cavity; cover top = PCB_TOP + NANO_LIFT + 1.6 + 1 + skin (~4 mm above the plate). Two ears
-  (farthest-point picked, may stand on the case wall, clear of keycaps, trackpad cover and the USB slot), M2 × 6.
-  `usb_cut` slots both the wall and the cover end wall around the receptacle (under the nano, z PCB_TOP + NANO_LIFT − 1.6).
+  `SCREW_HOLE` 1.8 (M2 self-tap; 3.2 for heat-set inserts), `NANO_LIFT` 4.4 (PCB to the nano's chip side).
+  `usb_cut`: wall slot around the receptacle (chip side, z PCB_BOT − NANO_LIFT + 1.6); build fails if the nano's
+  back would come within 0.5 mm of the bottom plate.
 - Case fixing (user's choice: plain through-holes + bolts + their standoffs, no self-tap/inserts): PCB mounting
   holes `mount1..6` (`mounthole` footprint, 2.2 mm, 4.8 mm plated ring, no net) placed in config.yaml at key
   corners clear of clip pockets (>= 1.9 mm), pads (>= 3 mm), battery bay, electronics, covers and the MagSafe
@@ -123,7 +124,7 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
 - MagSafe mount (`MAG_*`): 57 mm × 1 mm puck recess on the bottom plate's underside + a lip inside locating a
   stick-on magnet ring over it (1 mm plastic between). Auto-placed nearest the board centroid clear of battery bay,
   electronics, reset hole, feet and mounting holes; PCB posts avoid the ring annulus but may stand inside its 44 mm hole.
-- Top shell: plate with trackpad + nano openings (covers on top), USB-C slot in the top wall above the PCB, power-switch slot in the inner wall,
+- Top shell: plate closed over the nano, trackpad opening (cover on top), USB-C slot in the top wall below the PCB, power-switch slot in the inner wall,
   bosses + counterbored through-holes at the 6 PCB mounting holes. Exported flipped (plate on bed).
 - Trackpad (`TP_*`, `tp_geom`, `build_cover`): separate raised cover `case/*_trackpad_cover.stl` (exported
   flipped, skin on the bed). Surface `TP_RAISE` 9 mm above the plate (caps ~13.5), skin `TP_SKIN` 1.0 (Azoteq:

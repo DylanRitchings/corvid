@@ -29,16 +29,16 @@ def text(s, x, y, layer, size, angle=0, bold=False):
 
 
 # B silk is read from the B side (the left half's down side), F silk from the F side (the right half's down side).
-# The nano goes on the UP side, chips facing the PCB, so each face carries both halves' RAW marks:
-# RAW is pad 1 on the left half and pad 13 on the right, whichever face you look at.
-pad = {p.GetNumber(): p.GetPosition() for p in mcu.Pads() if p.GetNumber() in ('1', '13')}
+# The nano hangs under the PCB on the down side, chips facing the PCB. Each face marks its own half's RAW pad
+# (found by net, so it follows the footprint).
+pad = {p.GetNetname(): p.GetPosition() for p in mcu.Pads() if p.GetNetname() in ('RAW', 'RAW_RIGHT')}
 c = mcu.GetPosition()
-for layer, side, jp in [(pcbnew.B_SilkS, 'LEFT', 'JP1'), (pcbnew.F_SilkS, 'RIGHT', 'JP2')]:
-    text(f'Corvid {side} HALF: this side down\nparts on this side, bridge {jp}\nNANO on TOP, chips facing PCB\nnano RAW pin on RAW {side[0]} pad',
+for layer, side, jp, raw in [(pcbnew.B_SilkS, 'LEFT', 'JP1', 'RAW'), (pcbnew.F_SilkS, 'RIGHT', 'JP2', 'RAW_RIGHT')]:
+    text(f'Corvid {side} HALF: this side down\nsolder all parts on this side\n+ bridge {jp} only\nNANO: chips facing the PCB',
          c.x, c.y - mm(1), layer, 0.8, 90)
-    for num, inward, who in [('1', 1, 'L'), ('13', -1, 'R')]:  # pad 1 row at -x, pad 13 row at +x
-        p = pad[num]
-        text(f'RAW {who}{TAG}', p.x + inward * mm(2.6), p.y + mm(1.6), layer, 1.0, 90, True)
+    p = pad[raw]
+    inward = 1 if p.x < c.x else -1
+    text(f'RAW{TAG}', p.x + inward * mm(2.6), p.y + mm(0.6), layer, 1.0, 90, True)
     j = fps[jp].GetPosition()
     text(f'BRIDGE ({side[0]}){TAG}', j.x - mm(7), j.y, layer, 0.9, 0, True)
 

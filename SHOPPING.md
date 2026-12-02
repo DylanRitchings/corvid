@@ -48,7 +48,7 @@ Everything in the tables further down is ordered or already on hand except these
 
 <!-- separate list, so Markdown keeps the numbers 8 and 9 instead of renumbering them 4 and 5 -->
 8. Max 50 × 34 × **5 mm thick**; smaller fits. **Check plug polarity** vs the + on the silkscreen.
-9. Self-tapping, covers only: 4 × M2 × 12 pan/cheese head (trackpad covers) + 4 × M2 × 6 pan/cheese head (nano covers).
+9. Self-tapping, trackpad covers only: 4 × M2 × 12 pan/cheese head.
    The case itself bolts together on standoffs and machine screws: see "Still to order" at the top.
 
 ## Trackpads (both halves; halve for one)
