@@ -45,6 +45,8 @@ Everything in the tables further down is ordered or already on hand except these
 2. Mill-Max 315-43-112-41-003000 strips (4 × 12-pin per kit) + matching pins.
 3. Qty is what the build needs; shops sell 3–7 in packs (usually 10+), so buy a pack if you have none, and
    skip any you already have. 5 = power, 6 = battery, 7 = reset (Alps SKQG footprint).
+
+<!-- separate list, so Markdown keeps the numbers 8 and 9 instead of renumbering them 4 and 5 -->
 8. Max 50 × 34 × **5 mm thick**; smaller fits. **Check plug polarity** vs the + on the silkscreen.
 9. Self-tapping, covers only: 4 × M2 × 12 pan/cheese head (trackpad covers) + 4 × M2 × 6 pan/cheese head (nano covers).
    The case itself bolts together on standoffs and machine screws: see "Still to order" at the top.
