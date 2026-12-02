@@ -51,4 +51,5 @@ python3 mount/mount.py > /dev/null
 python3 scripts/preview.py
 python3 scripts/print_a4.py > /dev/null
 python3 scripts/render.py
+python3 scripts/assembly.py
 echo '== done: DRC clean, outputs and reference images regenerated'

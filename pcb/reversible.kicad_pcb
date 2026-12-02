@@ -15992,7 +15992,7 @@
 	(gr_text "Corvid RIGHT HALF: this side down\nsolder all parts on this side\n+ bridge JP2 only\nNANO: chips facing the PCB"
 		(at 216.3 131.7937 90)
 		(layer "F.SilkS")
-		(uuid "e824e0c7-e28d-4323-8748-db7af34cc148")
+		(uuid "e00a57fe-eb7a-4195-8867-31dfd8f70d54")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -16003,7 +16003,7 @@
 	(gr_text "BRIDGE (R)​"
 		(at 230.425 170.5687 0)
 		(layer "F.SilkS")
-		(uuid "24058824-c258-4b50-bdd3-df1e509424ba")
+		(uuid "ae0b29d7-e0ab-49ec-a0e2-f3478b815a57")
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -16014,7 +16014,7 @@
 	(gr_text "RAW​"
 		(at 211.28 119.4237 90)
 		(layer "F.SilkS")
-		(uuid "f68e322f-710a-44c8-bf85-779fb7b86eeb")
+		(uuid "e6088e8f-a808-4d66-b295-49b6e353c788")
 		(effects
 			(font
 				(size 1 1)
@@ -16025,7 +16025,7 @@
 	(gr_text "Corvid LEFT HALF: this side down\nsolder all parts on this side\n+ bridge JP1 only\nNANO: chips facing the PCB"
 		(at 216.3 131.7937 90)
 		(layer "B.SilkS")
-		(uuid "2cd9b7f1-c6c3-4479-8aa5-46901d826067")
+		(uuid "9aca3722-45b7-47d0-842e-284da6fd1339")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -16037,7 +16037,7 @@
 	(gr_text "BRIDGE (L)​"
 		(at 230.425 167.5687 0)
 		(layer "B.SilkS")
-		(uuid "016cbfb8-8ebb-4406-959c-fcdf348cb00a")
+		(uuid "5ffeeb88-a1e7-4b1a-a415-780677f634e6")
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -16049,7 +16049,7 @@
 	(gr_text "RAW​"
 		(at 221.32 119.4237 90)
 		(layer "B.SilkS")
-		(uuid "b0a95f74-ec4a-43ef-ab18-0119cac82a1f")
+		(uuid "5a0af1ce-1430-47d9-988d-c1f9b3b854be")
 		(effects
 			(font
 				(size 1 1)
@@ -16179,62 +16179,6 @@
 		(uuid "d1b68c74-ca72-4727-874b-99ece1bef272")
 	)
 	(segment
-		(start 225.0188 117.6207)
-		(end 229.2698 121.8717)
-		(width 0.25)
-		(layer "F.Cu")
-		(net "RAW_RIGHT")
-		(uuid "50837fd1-272e-4095-9750-a39d68bde587")
-	)
-	(segment
-		(start 229.2698 150.9127)
-		(end 244.6508 166.2937)
-		(width 0.25)
-		(layer "F.Cu")
-		(net "RAW_RIGHT")
-		(uuid "80954ec5-b678-44cc-859c-a6128247c503")
-	)
-	(segment
-		(start 211.086 117.6207)
-		(end 225.0188 117.6207)
-		(width 0.25)
-		(layer "F.Cu")
-		(net "RAW_RIGHT")
-		(uuid "af59e3a8-80a6-456e-9b5d-59709799fce2")
-	)
-	(segment
-		(start 208.68 118.8237)
-		(end 209.883 118.8237)
-		(width 0.25)
-		(layer "F.Cu")
-		(net "RAW_RIGHT")
-		(uuid "eb870567-39b4-453f-bc1d-886b77ea4bcd")
-	)
-	(segment
-		(start 229.2698 121.8717)
-		(end 229.2698 150.9127)
-		(width 0.25)
-		(layer "F.Cu")
-		(net "RAW_RIGHT")
-		(uuid "ee072abc-b275-4c63-9f77-6f8cbc23798f")
-	)
-	(segment
-		(start 209.883 118.8237)
-		(end 211.086 117.6207)
-		(width 0.25)
-		(layer "F.Cu")
-		(net "RAW_RIGHT")
-		(uuid "f57c8f46-f7ff-4f81-9624-574ab0e5a834")
-	)
-	(segment
-		(start 244.6508 166.2937)
-		(end 246.8 166.2937)
-		(width 0.25)
-		(layer "F.Cu")
-		(net "RAW_RIGHT")
-		(uuid "fb44a91a-1ad8-458d-a090-9a3e96a2cc2a")
-	)
-	(segment
 		(start 223.92 118.8237)
 		(end 223.92 120.0267)
 		(width 0.25)
@@ -16305,6 +16249,62 @@
 		(layer "B.Cu")
 		(net "RAW")
 		(uuid "b5553607-b7c0-4e79-a666-adcd866c15b6")
+	)
+	(segment
+		(start 225.0188 117.6207)
+		(end 229.2698 121.8717)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "RAW_RIGHT")
+		(uuid "50837fd1-272e-4095-9750-a39d68bde587")
+	)
+	(segment
+		(start 229.2698 150.9127)
+		(end 244.6508 166.2937)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "RAW_RIGHT")
+		(uuid "80954ec5-b678-44cc-859c-a6128247c503")
+	)
+	(segment
+		(start 211.086 117.6207)
+		(end 225.0188 117.6207)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "RAW_RIGHT")
+		(uuid "af59e3a8-80a6-456e-9b5d-59709799fce2")
+	)
+	(segment
+		(start 208.68 118.8237)
+		(end 209.883 118.8237)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "RAW_RIGHT")
+		(uuid "eb870567-39b4-453f-bc1d-886b77ea4bcd")
+	)
+	(segment
+		(start 229.2698 121.8717)
+		(end 229.2698 150.9127)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "RAW_RIGHT")
+		(uuid "ee072abc-b275-4c63-9f77-6f8cbc23798f")
+	)
+	(segment
+		(start 209.883 118.8237)
+		(end 211.086 117.6207)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "RAW_RIGHT")
+		(uuid "f57c8f46-f7ff-4f81-9624-574ab0e5a834")
+	)
+	(segment
+		(start 244.6508 166.2937)
+		(end 246.8 166.2937)
+		(width 0.25)
+		(layer "F.Cu")
+		(net "RAW_RIGHT")
+		(uuid "fb44a91a-1ad8-458d-a090-9a3e96a2cc2a")
 	)
 	(segment
 		(start 214.45 152.9687)
