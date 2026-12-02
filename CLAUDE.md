@@ -118,7 +118,8 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
   1.85, checked in build()), `POCKET_FLOOR` 0.6 (nano + battery pockets; feet keep clear of them),
   `FOOT_D/FOOT_RECESS` (guessed), `SW_HOLE` 14.05, `SW_POCKET` 15.6, `WALL` 2.6, `CLEAR` 0.5,
   `SCREW_HOLE` 1.8 (M2 self-tap; 3.2 for heat-set inserts), `NANO_LIFT` 4.4 (PCB to the nano's chip side).
-  `usb_cut`: wall slot around the receptacle (chip side, z PCB_BOT − NANO_LIFT + 1.6); build fails if the nano's
+  `usb_cut`: wall slot + 9.2 mm round hole for the user's magnetic USB-C tip (`MAG_TIP_D/L`, `MAG_HEAD_D`: 8.4 mm tip,
+  6.7 mm out from the nano = 3.6 mm past the wall; 9.8 mm head stays outside) around the receptacle (chip side, z PCB_BOT − NANO_LIFT + 1.6); build fails if the nano's
   back would come within 0.5 mm of the bottom plate.
 - Case fixing (user's choice: plain through-holes + bolts + their standoffs, no self-tap/inserts): PCB mounting
   holes `mount1..6` (`mounthole` footprint, 2.2 mm, 4.8 mm plated ring, no net) placed in config.yaml at key

@@ -34,6 +34,9 @@ SCREW_HOLE = 1.8                # M2 self-tapping into plastic (cover screws)
 SCREW_CLEAR = 2.3               # M2 clearance (case screws pass through into the standoffs)
 HEAD_D, HEAD_H = 4.2, 1.4
 USB_W, USB_H = 13.0, 8.0        # USB-C plug overmould clearance
+MAG_TIP_D = 8.4                 # user's magnetic USB-C tip (VAFOTON 9-pin): round face 8.4 mm, sticks out 6.7 mm from
+MAG_TIP_L = 6.7                 # the nano (3.6 mm past the case wall); the 9.8 mm cable head snaps on outside the case
+MAG_HEAD_D = 9.8
 NANO_LIFT = 4.4                 # gap between the PCB and the nano's chip side on your sockets. User measured ~7.6 mm
                                 # from the nano's back to the far side of the PCB (2026-12-02, rough): 7.6 - 1.6 - 1.6.
                                 # The nano's back ends ~2 mm above the bottom plate (checked in build()).
@@ -112,10 +115,15 @@ def tp_geom(side):
 
 
 def usb_cut(side):
-    """USB-C slot through the wall around the receptacle, which is on the nano's chip side, between it and the PCB."""
+    """USB-C opening through the wall around the receptacle (on the nano's chip side, between it and the PCB): a slot
+    for a normal plug's overmould plus a round hole the magnetic tip passes through. Used on the top shell and the
+    bottom plate (where it makes the notch in the plate's edge)."""
     m = fp_boxes(side)['MCU1']
     cx, z = (m[0] + m[1]) / 2, PCB_BOT - NANO_LIFT + 1.6
-    return prism(box(cx - USB_W / 2, m[3] - 12, cx + USB_W / 2, m[3] + 15), z - USB_H / 2, z + USB_H / 2)
+    y0, y1 = m[3] - 12, m[3] + 15
+    slot = prism(box(cx - USB_W / 2, y0, cx + USB_W / 2, y1), z - USB_H / 2, z + USB_H / 2)
+    hole = m3.Manifold.cylinder(y1 - y0, MAG_TIP_D / 2 + 0.4, MAG_TIP_D / 2 + 0.4, 48).rotate((-90, 0, 0))
+    return slot + hole.translate((cx, y0, z))
 
 
 def build_cover(side):
@@ -209,11 +217,7 @@ def build(side):
     # pocket under the nano (lets the PCB sit lower)
     nano = box(mcu[0] - 1.0, mcu[2] - 1.0, mcu[1] + 1.0, mcu[3] + 1.0).intersection(cavity)
     bot -= prism(nano, POCKET_FLOOR, BOTTOM_T + 1)
-    # notch in the bottom plate's edge if the USB-C plug reaches below the top shell
-    m_usb = PCB_BOT - NANO_LIFT + 1.6 - USB_H / 2
-    if m_usb < BOTTOM_T:
-        cx = (mcu[0] + mcu[1]) / 2
-        bot -= prism(box(cx - USB_W / 2, mcu[3] - 2.0, cx + USB_W / 2, mcu[3] + 15), max(m_usb, -1), BOTTOM_T + 1)
+    bot -= usb_cut(side)  # notch in the bottom plate's edge where the USB opening reaches below the top shell
 
     # battery cradle under the index/inner keys (sits below the hot-swap sockets)
     k1 = sp[('mirror_' if side == 'r' else '') + 'matrix_index_home']

@@ -63,6 +63,13 @@ def parts(SIDE, g):
     add('nano_parts', (0.30, 0.30, 0.32, 1), C.prism(box(cx - 3.5, y0 - 15, cx + 3.5, y0 - 8), nano_top, nano_top + 0.9))
     add('nano_parts', (0.75, 0.75, 0.78, 1), C.prism(box(cx - 4.5, m[3] - 7.4, cx + 4.5, m[3] + 0.6), nano_top, nano_top + 3.2))
 
+    # magnetic USB-C tip in the nano's port and the cable head snapped onto it (user's VAFOTON 9-pin cable)
+    uz = nano_top + 1.6
+    tip = C.m3.Manifold.cylinder(C.MAG_TIP_L, C.MAG_TIP_D / 2, C.MAG_TIP_D / 2, 40).rotate((-90, 0, 0))
+    add('usb_cable', (0.20, 0.20, 0.22, 1), tip.translate((cx, m[3], uz)))
+    head = C.m3.Manifold.cylinder(10, C.MAG_HEAD_D / 2, C.MAG_HEAD_D / 2, 40).rotate((-90, 0, 0))
+    add('usb_cable', (0.12, 0.12, 0.13, 1), head.translate((cx, m[3] + C.MAG_TIP_L, uz)))
+
     # battery, JST, power switch, reset
     b = meta['battery']
     add('battery', (0.25, 0.40, 0.70, 1), C.prism(box(b[0] + 1.5, b[1] + 1, b[2] - 1.5, b[3] - 1), C.POCKET_FLOOR + 0.1, C.POCKET_FLOOR + 0.1 + C.BAT_T))
