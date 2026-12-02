@@ -41,9 +41,9 @@ Notes for each numbered item are under its table.
 |     |     | **Subtotal**                       | 30–60  |
 
 11. AliExpress; "201A" = standard module with adhesive. End-of-life: buy now.
-12. Cables come in packs of 10. **1.0 mm pitch is unconfirmed**: check the TPS43 datasheet first (and the J1
-    pin order, SDA vs NRST on pins 2/6 differs between revisions). If the tail is 0.5 mm, buy 0.5 mm cables
-    and the "With 0.5MM Socket" breakout instead. Or skip 12 and 13 and solder wires to the pad's connector.
+12. Cables come in packs of 10. **J1 pitch is unconfirmed** (Azoteq datasheet v1.02 doesn't state it; photo
+    estimate says 1.0 mm). J1 pin order is confirmed (Table 2.1): 1 RDY, 2 SDA, 3 GND, 4 VDDHI, 5 SCL, 6 NRST,
+    same as TP1. If unsure, also buy a 0.5 mm cable and the "With 0.5MM Socket" breakout and keep whichever fits.
 13. "FPC 1.0-2.54MM, With 1.0MM Socket, 6P". Its 2.54 mm holes are in two zigzag rows (1 and 2 side by side):
     wire by the printed numbers.
 14. 6 wires per pad, to the TP1 holes.
