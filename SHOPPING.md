@@ -4,6 +4,26 @@ Everything for **both halves**, except filament and the parts already on hand (s
 Prices are rough GBP estimates incl. shipping (late 2026, not live-checked): UK shops / AliExpress.
 Notes for each numbered item are under its table.
 
+## Still to order (as of 2026-12-02)
+
+Everything in the tables further down is ordered or already on hand except these:
+
+| What | Qty | Spec | Est. £ |
+| --- | --- | --- | --- |
+| PCB (#1 below) | 5 | `gerbers/reversible_gerbers.zip`, 2-layer, 1.6 mm, JLCPCB / PCBWay | 25–45 |
+| M2 standoffs | 12 (6 per half) | **M2 × 8 mm, female-female**, brass hex (a pack of 20–50) | 3–5 |
+| M2 screws, top | 12 | **M2 × 8**, button head (ISO 7380: 3.5 mm wide, 1.3 mm tall) | 2–4 |
+| M2 screws, bottom | 12 | **M2 × 4** (or × 5), button head as above | 2–4 |
+|  |  | **Subtotal** (PCB is also counted in the core build below) | 32–58 |
+
+- The PCB doesn't depend on any measurement still pending (standoff length, nano height): those only change the
+  printed case, so you can order it now.
+- Standoffs: **8 mm, not your 15 mm ones.** 15 mm makes the case 7 mm taller (keycap tops ~32 mm above the desk
+  instead of ~25). Anything from 6.5 mm works if you set `STANDOFF_H` in `scripts/case.py`; 8 mm is the default.
+- Screws: machine screws (not self-tapping). The top head sinks into a 4.2 × 1.4 mm counterbore in the plate, so
+  the head must be at most 4 mm wide and 1.4 mm tall. Pan head DIN 7985 (4 × 1.6 mm) also works but stands 0.2 mm
+  proud. Shops sell packs of 50–100, so buy one of each length.
+
 ## Core build
 
 | #   | Qty | Part                                    | Est. £ |
@@ -25,10 +45,9 @@ Notes for each numbered item are under its table.
 2. Mill-Max 315-43-112-41-003000 strips (4 × 12-pin per kit) + matching pins.
 3. Qty is what the build needs; shops sell 3–7 in packs (usually 10+), so buy a pack if you have none, and
    skip any you already have. 5 = power, 6 = battery, 7 = reset (Alps SKQG footprint).
-4. Max 50 × 34 × **5 mm thick**; smaller fits. **Check plug polarity** vs the + on the silkscreen.
-5. Self-tapping, covers only: 4 × M2 × 12 pan/cheese head (trackpad covers) + 4 × M2 × 6 pan/cheese head (nano covers).
-   The case itself bolts together with 12 M2 × 8 female-female standoffs, 12 M2 × 8 and 12 M2 × 4–5 machine screws
-   (heads ≤ 4 mm wide, ≤ 1.4 mm tall). The user already has standoffs from previous builds; check their length.
+8. Max 50 × 34 × **5 mm thick**; smaller fits. **Check plug polarity** vs the + on the silkscreen.
+9. Self-tapping, covers only: 4 × M2 × 12 pan/cheese head (trackpad covers) + 4 × M2 × 6 pan/cheese head (nano covers).
+   The case itself bolts together on standoffs and machine screws: see "Still to order" at the top.
 
 ## Trackpads (both halves; halve for one)
 
