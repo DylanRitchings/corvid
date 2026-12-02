@@ -33,7 +33,6 @@ FOOT_D, FOOT_RECESS = 10.0, 1.2  # rubber feet: GUESSED (user can't find theirs 
 SCREW_HOLE = 1.8                # M2 self-tapping into plastic (cover screws)
 SCREW_CLEAR = 2.3               # M2 clearance (case screws pass through into the standoffs)
 HEAD_D, HEAD_H = 4.2, 1.4
-USB_W, USB_H = 13.0, 8.0        # USB-C plug overmould clearance
 MAG_TIP_D = 8.4                 # user's magnetic USB-C tip (VAFOTON 9-pin): round face 8.4 mm, sticks out 6.7 mm from
 MAG_TIP_L = 6.7                 # the nano (3.6 mm past the case wall); the 9.8 mm cable head snaps on outside the case
 MAG_HEAD_D = 9.8
@@ -115,15 +114,24 @@ def tp_geom(side):
 
 
 def usb_cut(side):
-    """USB-C opening through the wall around the receptacle (on the nano's chip side, between it and the PCB): a slot
-    for a normal plug's overmould plus a round hole the magnetic tip passes through. Used on the top shell and the
-    bottom plate (where it makes the notch in the plate's edge)."""
+    """Round hole for the magnetic USB-C tip through the port housing, centred on the receptacle (on the nano's chip
+    side, between it and the PCB). A plain USB-C plug's 8.3 mm shell passes it too, if its overmould is slim.
+    Used on the top shell and the bottom plate (where it grooves the plate's edge)."""
     m = fp_boxes(side)['MCU1']
     cx, z = (m[0] + m[1]) / 2, PCB_BOT - NANO_LIFT + 1.6
     y0, y1 = m[3] - 12, m[3] + 15
-    slot = prism(box(cx - USB_W / 2, y0, cx + USB_W / 2, y1), z - USB_H / 2, z + USB_H / 2)
     hole = m3.Manifold.cylinder(y1 - y0, MAG_TIP_D / 2 + 0.4, MAG_TIP_D / 2 + 0.4, 48).rotate((-90, 0, 0))
-    return slot + hole.translate((cx, y0, z))
+    return hole.translate((cx, y0, z))
+
+
+def port_housing(side):
+    """Rounded bump on the outside of the wall around the USB port, deep enough that the magnetic tip's face stands
+    only 0.2 mm proud of it: the cable head snaps on against a flat face, so the port looks built in."""
+    m = fp_boxes(side)['MCU1']
+    cx, w = (m[0] + m[1]) / 2, MAG_HEAD_D + 4
+    face = m[3] + MAG_TIP_L - 0.2
+    r = 2.0
+    return box(cx - w / 2 + r, m[3] - 5, cx + w / 2 - r, face - r).buffer(r, 24)
 
 
 def build_cover(side):
@@ -158,7 +166,7 @@ def build(side):
     cavity = board.buffer(CLEAR, join_style=1)
     shell = board.buffer(CLEAR + WALL, join_style=1)
 
-    outer = shell
+    outer = unary_union([shell, port_housing(side)]).buffer(1.0, join_style=1).buffer(-1.0, join_style=1)
     mcu = fps['MCU1']; sw = fps['T1']; rst = fps['B1']
     # the case is held together through the PCB's mounting holes: screw up from the bottom plate into an M2
     # standoff, and down from the plate top through a boss and the PCB into the same standoff

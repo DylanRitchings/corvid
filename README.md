@@ -112,7 +112,7 @@ the nano, solder the header from the top. Wire by the printed names: some module
 
 ## Case and print notes
 - Stack heights: bottom plate 2 mm, then 6 mm of space (the standoffs) for the hot-swap sockets, the PCB (1.6 mm), and the plate top 5 mm above the PCB (MX spec). The case is about 14.6 mm tall without feet. The nano and the 5 mm battery reach below that space into pockets in the bottom plate (0.6 mm floor); the build fails if either would touch.
-- The plate is closed over the nano, so nothing shows from the top. The USB-C opening is in the top wall just below the PCB: a slot for a normal plug plus a 9.2 mm round hole for a magnetic tip (sized for the user's VAFOTON 9-pin cable: 8.4 mm tip sticking out 6.7 mm from the nano, so its face ends 3.6 mm outside the case and the 9.8 mm head snaps on outside). `MAG_TIP_*` in `scripts/case.py`.
+- The plate is closed over the nano, so nothing shows from the top. The USB-C port is in a small rounded housing on the top wall, just below the PCB, built for a magnetic USB-C tip that stays plugged into the nano (sized for the user's VAFOTON 9-pin cable: 8.4 mm tip, 6.7 mm out from the nano). The tip passes through a 9.2 mm hole and its face ends 0.2 mm proud of the housing, so the 9.8 mm cable head snaps on against a flat face. A plain USB-C cable also fits through the hole if its plug overmould is slim. `MAG_TIP_*`, `MAG_HEAD_D` in `scripts/case.py`.
 - The bottom plate has:
   - a battery bay (53 × 36 mm inside, for a 503450 cell) with a gap in its wall for the leads
   - a reset hole
