@@ -20,7 +20,10 @@ edit the sources and regenerate, never hand-edit generated files (except routing
 - [x] `NANO_LIFT` 4.4 = PCB to the nano's chip side (user: ~7.6 mm from the nano's back to the far side of the
       PCB, rough). Under the PCB its back is ~2 mm above the bottom plate. (On top it would stick ~1 mm above the
       plate and need a separate cover: tried, user preferred underneath.)
-- [ ] Standoffs: user has 15 mm; recommended buying M2 × 8 (SHOPPING.md "Still to order"). STANDOFF_H stays 8.
+- [ ] Standoffs: user has 15 mm; recommended buying M2 × 6 (SHOPPING.md "Still to order"). STANDOFF_H 6 since
+      2026-12-02 (user wanted it slimmer): nano + battery sit in bottom-plate pockets (POCKET_FLOOR 0.6).
+- [ ] **REMIND THE USER: rubber feet size is a guess** (`FOOT_D, FOOT_RECESS` = 10 mm, 1.2 mm deep). They couldn't find
+      their feet (2026-12-02) and will measure later; ask for the size before they print the bottom plates.
 - [ ] Optional: JLCPCB/PCBWay assembly files (BOM + CPL) for the SMD parts.
 - [ ] Test-print one top shell and check switch fit (SW_HOLE in case.py) before printing everything.
 
@@ -109,9 +112,11 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
 - pcbnew SWIG quirk: delete items with `Delete()`, not `Remove()`, or later objects come back as raw SwigPyObject.
 
 ## Case (scripts/case.py) — key parameters at the top of the file
-- Z stack: bottom plate 0–2, space under PCB 2–10 (nano + battery + hot-swap sockets), PCB 10–11.6,
-  plate top 16.6 (MX: 5 mm above PCB). Plate 1.5 mm at switch clips + 2 mm ribs between switches.
-- `STANDOFF_H` 8 (user's M2 F-F standoffs; `PCB_BOT` = BOTTOM_T + it), `SW_HOLE` 14.05, `SW_POCKET` 15.6, `WALL` 2.6, `CLEAR` 0.5,
+- Z stack: bottom plate 0–2 (pockets to 0.6 under nano + battery), space under PCB 2–8 (standoffs), PCB 8–9.6,
+  plate top 14.6 (MX: 5 mm above PCB). Plate 1.5 mm at switch clips + 2 mm ribs between switches.
+- `STANDOFF_H` 6 (M2 F-F standoffs; `PCB_BOT` = BOTTOM_T + it; the minimum for BAT_T 5 in its pocket under SOCKET_H
+  1.85, checked in build()), `POCKET_FLOOR` 0.6 (nano + battery pockets; feet keep clear of them),
+  `FOOT_D/FOOT_RECESS` (guessed), `SW_HOLE` 14.05, `SW_POCKET` 15.6, `WALL` 2.6, `CLEAR` 0.5,
   `SCREW_HOLE` 1.8 (M2 self-tap; 3.2 for heat-set inserts), `NANO_LIFT` 4.4 (PCB to the nano's chip side).
   `usb_cut`: wall slot around the receptacle (chip side, z PCB_BOT − NANO_LIFT + 1.6); build fails if the nano's
   back would come within 0.5 mm of the bottom plate.

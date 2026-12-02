@@ -63,7 +63,7 @@ def parts():
 
     # battery, JST, power switch, reset
     b = meta['battery']
-    add('battery', (0.25, 0.40, 0.70, 1), C.prism(box(b[0] + 1.5, b[1] + 1, b[2] - 1.5, b[3] - 1), C.BOTTOM_T + 0.2, C.BOTTOM_T + 5))
+    add('battery', (0.25, 0.40, 0.70, 1), C.prism(box(b[0] + 1.5, b[1] + 1, b[2] - 1.5, b[3] - 1), C.POCKET_FLOOR + 0.1, C.POCKET_FLOOR + 0.1 + C.BAT_T))
     j = fps['JST1']
     add('jst', (0.92, 0.92, 0.88, 1), C.prism(box(j[0] - 2.5, j[2] - 1.4, j[1] + 2.5, j[3] + 1.4), pb - 4.75, pb))
     t = fps['T1']; tc = ((t[0] + t[1]) / 2, (t[2] + t[3]) / 2)

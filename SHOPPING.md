@@ -11,15 +11,18 @@ Everything in the tables further down is ordered or already on hand except these
 | What | Qty | Spec | Est. £ |
 | --- | --- | --- | --- |
 | PCB (#1 below) | 5 | `gerbers/reversible_gerbers.zip`, 2-layer, 1.6 mm, JLCPCB / PCBWay | 25–45 |
-| M2 standoffs | 12 (6 per half) | **M2 × 8 mm, female-female**, brass hex (a pack of 20–50) | 3–5 |
+| M2 standoffs | 12 (6 per half) | **M2 × 6 mm, female-female**, brass hex (a pack of 20–50) | 3–5 |
 | M2 screws, top | 12 | **M2 × 8**, button head (ISO 7380: 3.5 mm wide, 1.3 mm tall) | 2–4 |
 | M2 screws, bottom | 12 | **M2 × 4** (or × 5), button head as above | 2–4 |
 |  |  | **Subtotal** (PCB is also counted in the core build below) | 32–58 |
 
 - The PCB doesn't depend on any measurement still pending (standoff length, nano height): those only change the
   printed case, so you can order it now.
-- Standoffs: **8 mm, not your 15 mm ones.** 15 mm makes the case 7 mm taller (keycap tops ~32 mm above the desk
-  instead of ~25). Anything from 6.5 mm works if you set `STANDOFF_H` in `scripts/case.py`; 8 mm is the default.
+- Standoffs: **6 mm, not your 15 mm ones.** The nano and battery sit in pockets in the bottom plate, so 6 mm is the
+  lowest that fits the 5 mm battery. 15 mm would make the case 9 mm taller. Longer ones work if you set `STANDOFF_H`
+  in `scripts/case.py`, at the cost of height.
+- Rubber feet: you have some but can't find them. The case assumes 10 mm round ones sunk 1.2 mm into the bottom
+  plate; once you find them, measure and update `FOOT_D, FOOT_RECESS` in `scripts/case.py`.
 - Screws: machine screws (not self-tapping). The top head sinks into a 4.2 × 1.4 mm counterbore in the plate, so
   the head must be at most 4 mm wide and 1.4 mm tall. Pan head DIN 7985 (4 × 1.6 mm) also works but stands 0.2 mm
   proud. Shops sell packs of 50–100, so buy one of each length.

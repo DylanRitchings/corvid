@@ -86,9 +86,11 @@ Ignore the empty copy of each footprint on the top side.
 
 - [ ] **Print one top shell first** and check the key switches fit the holes before printing everything.
 - [ ] Check the battery fits its bay (max 5 mm thick, 50 × 34 mm).
-- [ ] **Case bolts (per half):** 6 M2 × 8 standoffs screwed to the bottom plate (M2 × 4–5 from below), PCB on top,
+- [ ] **Case bolts (per half):** 6 M2 × 6 standoffs screwed to the bottom plate (M2 × 4–5 from below), PCB on top,
       then the top shell, then 6 M2 × 8 screws down through the plate into the standoffs. If your standoffs are not
-      8 mm, set `STANDOFF_H` in `scripts/case.py` and re-run before printing.
+      6 mm, set `STANDOFF_H` in `scripts/case.py` and re-run before printing.
+- [ ] **Before printing the bottom plate: measure your rubber feet** and set `FOOT_D, FOOT_RECESS` in
+      `scripts/case.py` (currently a guess: 10 mm round, sunk 1.2 mm).
 - [ ] M2 × 12 self-tapping screws for the trackpad covers (2 each).
 - [ ] Rubber feet in the four recesses on each half.
 

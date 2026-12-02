@@ -1,6 +1,6 @@
 """Build 3D-printable case (top shell with integrated plate + bottom plate) for both halves.
 
-Stack (z, mm):  bottom plate 0-2 | nice!nano/battery space 2-10 | PCB 10-11.6 | switch housing | plate 15.1-16.6
+Stack (z, mm):  bottom plate 0-2 (nano/battery pockets down to 0.6) | standoffs 2-8 | PCB 8-9.6 | plate 13.1-14.6
 The nice!nano hangs under the PCB, chips facing the PCB; the plate is closed over it.
 """
 import sys, math, json
@@ -13,8 +13,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geom import *
 
 BOTTOM_T = 2.0
-STANDOFF_H = 8.0                # M2 female-female standoffs between bottom plate and PCB: set to yours (>= 6.5:
-PCB_BOT = BOTTOM_T + STANDOFF_H  # the hot-swap sockets hang 2 mm under the PCB and the battery is 5 mm thick)
+STANDOFF_H = 6.0                # M2 female-female standoffs between bottom plate and PCB. The nano and the battery
+PCB_BOT = BOTTOM_T + STANDOFF_H  # sit in pockets in the bottom plate (POCKET_FLOOR), so 6 mm is enough; build() checks it
+POCKET_FLOOR = 0.6              # bottom plate left under the nano and battery pockets
+BAT_T = 5.0                     # battery thickness (503450)
+SOCKET_H = 1.85                 # Kailh MX hot-swap socket body under the PCB
 PCB_T = 1.6
 PCB_TOP = PCB_BOT + PCB_T
 PLATE_TOP = PCB_TOP + 5.0       # MX spec: plate top 5mm above PCB top
@@ -26,6 +29,7 @@ SW_HOLE = 14.05
 SW_POCKET = 15.6                # room for switch clips under the plate
 MOUNT_BOSS_R = 2.6             # top-shell boss from the plate down onto the PCB at each mounting hole (H1..H6)
 BOT_HEAD_H = 1.0                # bottom screw head recess (leaves 1 mm of plate; heads stand 0.4 proud, feet clear them)
+FOOT_D, FOOT_RECESS = 10.0, 1.2  # rubber feet: GUESSED (user can't find theirs yet): diameter and how deep they sink in
 SCREW_HOLE = 1.8                # M2 self-tapping into plastic (cover screws)
 SCREW_CLEAR = 2.3               # M2 clearance (case screws pass through into the standoffs)
 HEAD_D, HEAD_H = 4.2, 1.4
@@ -154,8 +158,10 @@ def build(side):
 
     # --- openings -----------------------------------------------------------------
     # The nice!nano hangs under the PCB, so the plate is closed over the MCU area (no ribs there).
-    if PCB_BOT - NANO_LIFT - 1.6 < BOTTOM_T + 0.5:
-        raise SystemExit(f'{side}: the nano hits the bottom plate: longer standoffs or lower nano sockets')
+    if PCB_BOT - NANO_LIFT - 1.6 < POCKET_FLOOR + 0.3:
+        raise SystemExit(f'{side}: the nano hits its bottom-plate pocket: longer standoffs or lower nano sockets')
+    if PCB_BOT - SOCKET_H - 0.3 < POCKET_FLOOR + BAT_T:
+        raise SystemExit(f'{side}: a {BAT_T} mm battery in its pocket hits the hot-swap sockets: longer standoffs')
     elec = box(min(mcu[0], rst[0], fps['JST1'][0], sw[0]) - 1.5, min(rst[2], sw[2], fps['JST1'][2]) - 1.5,
                max(mcu[1], sw[1]) + 1.5, mcu[3] + 1.5)
     keyzone = unary_union([key_rect(p, SW_POCKET + 1.0, SW_POCKET + 1.0) for p in sp.values()])
@@ -200,6 +206,14 @@ def build(side):
     # reset access hole (poke with a paperclip / SIM tool)
     rc = Point((rst[0] + rst[1]) / 2, (rst[2] + rst[3]) / 2)
     bot -= prism(rc.buffer(RESET_HOLE / 2, 32), -1, BOTTOM_T + 1)
+    # pocket under the nano (lets the PCB sit lower)
+    nano = box(mcu[0] - 1.0, mcu[2] - 1.0, mcu[1] + 1.0, mcu[3] + 1.0).intersection(cavity)
+    bot -= prism(nano, POCKET_FLOOR, BOTTOM_T + 1)
+    # notch in the bottom plate's edge if the USB-C plug reaches below the top shell
+    m_usb = PCB_BOT - NANO_LIFT + 1.6 - USB_H / 2
+    if m_usb < BOTTOM_T:
+        cx = (mcu[0] + mcu[1]) / 2
+        bot -= prism(box(cx - USB_W / 2, mcu[3] - 2.0, cx + USB_W / 2, mcu[3] + 15), max(m_usb, -1), BOTTOM_T + 1)
 
     # battery cradle under the index/inner keys (sits below the hot-swap sockets)
     k1 = sp[('mirror_' if side == 'r' else '') + 'matrix_index_home']
@@ -224,23 +238,27 @@ def build(side):
     gap_x = bat_in.bounds[2] if side == 'l' else bat_in.bounds[0] - 1.3
     bat_wall = bat_wall.difference(box(gap_x - 0.1, bc.y - 3, gap_x + 1.4, bc.y + 3))
     bot += prism(bat_wall, BOTTOM_T - 0.01, BOTTOM_T + BAT_WALL_H)
+    bot -= prism(bat_in, POCKET_FLOOR, BOTTOM_T + 1)  # battery pocket
 
-    # rubber-feet recesses (10mm bumpons), 4 near the extremes of the board
+    # rubber-feet recesses, 4 near the extremes of the board, clear of the pockets (they'd meet from both sides)
+    foot_r = FOOT_D / 2 + 0.3
+    pocketed = unary_union([nano, bat_in]).buffer(foot_r + 1)
     feet = []
     inner = board.buffer(-9)
     minx, miny, maxx, maxy = inner.bounds
     for tgt in [(minx, maxy), (minx, miny), (maxx, maxy), (maxx, miny)]:
         cands = [inner.exterior.interpolate(inner.exterior.length * i / 300) for i in range(300)]
-        cands = [q for q in cands if q.distance(rc) > 7 and all(q.distance(m) > 8 for m in mounts)]
+        cands = [q for q in cands if q.distance(rc) > 7 and all(q.distance(m) > foot_r + 3 for m in mounts)
+                 and not pocketed.contains(q)]
         feet.append(min(cands, key=lambda q: (q.x - tgt[0]) ** 2 + (q.y - tgt[1]) ** 2))
     for f in feet:
-        bot -= prism(f.buffer(5.3, 48), -1, 0.8)
+        bot -= prism(f.buffer(foot_r, 48), -1, FOOT_RECESS)
 
     # MagSafe: puck recess underneath + lip locating the magnet ring on top, as close to the
     # board centroid as the battery bay, electronics, reset hole and feet allow (balance on the mount)
     mag_r = max(MAG_RECESS_D / 2, MAG_RING_D / 2 + MAG_LIP_W)
     keepout = unary_union([bat_in.buffer(1.2 + 1), elec.buffer(1), rc.buffer(RESET_HOLE / 2 + 1)]
-                          + [f.buffer(5.3 + 1) for f in feet] + [m.buffer(HEAD_D / 2 + 1) for m in mounts])
+                          + [f.buffer(foot_r + 1) for f in feet] + [m.buffer(HEAD_D / 2 + 1) for m in mounts])
     room = cavity.buffer(-(mag_r + 0.5)).difference(keepout.buffer(mag_r))
     if room.is_empty:
         raise SystemExit(f'{side}: no room for a {2 * mag_r:.0f} mm MagSafe recess')

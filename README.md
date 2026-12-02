@@ -101,22 +101,23 @@ the nano, solder the header from the top. Wire by the printed names: some module
 | 2 | JST-PH 2.0 side-entry (S2B-PH-K) connectors |
 | 2 | LiPo batteries up to 50 × 34 × **5 mm thick** with JST-PH plug, e.g. 503450 (~1000 mAh); smaller cells fit too. Nothing thicker than 5 mm: the hot-swap sockets sit just above. **Check the plug polarity** against the + mark on the silkscreen. |
 | 2 | 6×6 mm low-profile SMD tactile switch (reset), Alps SKQG footprint |
-| 12 | M2 × 8 mm female-female standoffs (6 per half, PCB to bottom plate; other lengths ≥ 6.5 mm work, set `STANDOFF_H`) |
+| 12 | M2 × 6 mm female-female standoffs (6 per half, PCB to bottom plate; longer works, set `STANDOFF_H`, but adds height) |
 | 12 | M2 × 8 machine screws, pan/cheese/low head ≤ 4 mm wide × 1.4 mm tall (from the plate top into the standoffs) |
 | 12 | M2 × 4–5 machine screws, same heads (from the bottom plate into the standoffs) |
 | 2 per trackpad | M2 × 12 self-tapping pan/cheese-head screws (trackpad cover) |
-| 8 | 10 mm round rubber bumpons |
+| 8 | Round rubber feet (case assumes 10 mm, sunk 1.2 mm: `FOOT_D, FOOT_RECESS`; guessed, measure yours) |
 | 2 | Stick-on MagSafe magnet rings, ≤ 57 mm OD (optional, for mounting) |
 | 70 | Keycaps, all 1U |
 | 1–2 | Azoteq TPS43-201A-S trackpad + 6 wires or a 6-pin FFC with breakout (optional) |
 
 ## Case and print notes
-- Stack heights: bottom plate 2 mm, then 8 mm of space for the nano, battery and hot-swap sockets, the PCB (1.6 mm), and the plate top 5 mm above the PCB (MX spec). The case is about 16.6 mm tall without feet. The nano's back ends ~2 mm above the bottom plate (the build fails if it would touch).
+- Stack heights: bottom plate 2 mm, then 6 mm of space (the standoffs) for the hot-swap sockets, the PCB (1.6 mm), and the plate top 5 mm above the PCB (MX spec). The case is about 14.6 mm tall without feet. The nano and the 5 mm battery reach below that space into pockets in the bottom plate (0.6 mm floor); the build fails if either would touch.
 - The plate is closed over the nano, so nothing shows from the top. The USB-C opening is in the top wall just below the PCB.
 - The bottom plate has:
   - a battery bay (53 × 36 mm inside, for a 503450 cell) with a gap in its wall for the leads
   - a reset hole
   - posts that support the PCB
+  - pockets under the nano and the battery (0.6 mm floor), and a notch in its edge for the USB-C plug
   - recesses for the rubber feet
   - a MagSafe mount: a 57 mm, 1 mm deep recess underneath that the MagSafe puck seats in, and a lip on the inside that locates a stick-on MagSafe magnet ring directly above it, with 1 mm of plastic in between. Stick the ring inside the lip before you close the case. If your ring or puck is a different size, change `MAG_*` in `scripts/case.py`.
 - **Assembly:** the case is bolted together through the PCB's six M2 mounting holes (H1–H6, plated rings, no net).
