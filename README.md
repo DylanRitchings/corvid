@@ -24,9 +24,11 @@ Optional **Azoteq TPS43 trackpad** (40 × 43 mm, with gestures) on either or bot
 | `config/`, `build.yaml` | ZMK config for wireless nice!nano (left = central): shield `corvid`, matrix transform, 3-layer keymap with Bluetooth controls. Built by GitHub Actions (`.github/workflows/build.yml`). |
 
 ## One PCB, two halves
-The PCB is reversible. With the side labelled **LEFT HALF** facing down it's the left half. Flip it so **RIGHT HALF** faces down and it's the right half. Every part goes on the side that faces down:
-- nice!nano sockets, hot-swap sockets, diodes, slide switch, reset button and JST connector all go on the labelled side
-- switches go in from the other side (the top)
+The PCB is reversible. With the side labelled **LEFT HALF** facing down it's the left half. Flip it so **RIGHT HALF** faces down and it's the right half. Every part except the nano goes on the side that faces down:
+- hot-swap sockets, diodes, slide switch, reset button and JST connector all go on the labelled side
+- the nice!nano goes on **top**, like a normal Corne: sockets on the top side, nano chips facing the PCB, its RAW pin on
+  the pad marked **RAW L** (left) or **RAW R** (right). Upside down puts battery voltage on its TX pin
+- switches go in from the top
 - each switch, reset and SMD socket footprint has a copy on the top side. Leave those empty.
 
 The nice!nano's pins land on mirrored pads on the right half. This is handled in the board and firmware, so the only jumper is for the optional trackpad (below):
@@ -64,18 +66,18 @@ Fit it like this:
 
 ## OLED display (optional, can be added later)
 The board has four solder holes for an I2C OLED (SSD1306, for example a 0.91" 128 × 32 module about 30 × 11.5 mm),
-labelled **GND, VCC, SCL, SDA**, at the non-USB end of the nano's area, between its two pin rows. They are 2.54 mm
-apart, so the module's own pin header fits. Wire by the printed names: some modules swap GND and VCC.
+labelled **GND, VCC, SCL, SDA**, just past the nano's non-USB end, clear of its board. They are 2.54 mm apart, so
+the module's own pin header fits and the module lies over the nano, Corne style. Fit it any time: unplug the nano,
+solder the header from the top. Wire by the printed names: some modules swap GND and VCC.
 - **Power and bus:** SDA and SCL are shared with the trackpad (the OLED answers at 0x3C, the trackpad at 0x74). VCC comes
   from the same switched supply as the trackpad, so bridge the same solder jumper for the side you populate.
-- **Case:** the case is **not** changed for it yet. The top plate is closed over the nano. To use a display later,
-  reprint the top shell with a window over the module (the plate is about 4 mm above the board there, enough for a
-  thin module); the bottom plate and the PCB don't change. Until then, leave the holes empty.
+- **Case:** the case is **not** changed for it yet. The nano cover is closed. A display needs a taller nano cover with a
+  window (only the cover changes). Until then, leave the holes empty.
 - **Firmware:** also not set up. ZMK supports SSD1306 displays, so this needs config changes later.
 - **Battery:** an OLED draws about 5–10 mA while lit, so expect shorter battery life unless the screen blanks when idle.
 
 ## Electronics
-- MCU: **nice!nano v2, socketed on the down-facing side of the PCB** with its components facing down, away from the PCB. Use low-profile machined-pin sockets (Mill-Max 315-43-112-41-003000 or similar) with matching pins on the nano. USB-C points to the top edge (marked USB on the silkscreen).
+- MCU: **nice!nano v2, socketed on the top side of the PCB** with its components facing the PCB (as on a normal Corne). Any nano socket kit works; set `NANO_LIFT` in `scripts/case.py` to your PCB-to-nano gap. USB-C points to the top edge (marked USB on the silkscreen).
 - Wireless split over Bluetooth with ZMK. There's no TRRS jack. The left half is the central.
 - Power: battery → JST-PH 2.0 connector → MSK-12C02 slide switch → RAW pin. Battery − goes to GND. The switch pokes out of the inner edge.
 - Reset button is on the back. Reach it through the small hole in the bottom plate (double-press it to get the bootloader).
@@ -83,7 +85,7 @@ apart, so the module's own pin header fits. Wire by the printed names: some modu
   - Cols: outer→inner = pins 21, 20, 19, 18, 15, 14
   - Rows: F-row=5, num=6, top=7, home=8, bottom=9, thumbs=4
   - Thumb keys t1…t5 (inner to outer along the arc) reuse columns 18, 15, 14, 19, 20
-- **Don't put a copper ground pour over the nice!nano** when you route. It sits under the PCB, so any pour there hurts Bluetooth range.
+- **Don't put a copper ground pour over the nice!nano** when you route. Any pour there hurts Bluetooth range.
 
 ## Bill of materials (both halves)
 | Qty | Part |
@@ -99,16 +101,16 @@ apart, so the module's own pin header fits. Wire by the printed names: some modu
 | 2 | 6×6 mm low-profile SMD tactile switch (reset), Alps SKQG footprint |
 | 14 | M2 × 8–10 mm self-tapping screws (case) |
 | 2 per trackpad | M2 × 12 self-tapping pan/cheese-head screws (trackpad cover) |
+| 4 | M2 × 6 self-tapping pan/cheese-head screws (nano covers) |
 | 8 | 10 mm round rubber bumpons |
 | 2 | Stick-on MagSafe magnet rings, ≤ 57 mm OD (optional, for mounting) |
 | 70 | Keycaps, all 1U |
 | 1–2 | Azoteq TPS43-201A-S trackpad + 6 wires or a 6-pin FFC with breakout (optional) |
 
 ## Case and print notes
-- Stack heights: bottom plate 2 mm, then 8 mm of space for the nice!nano and battery, the PCB (1.6 mm), and the plate top 5 mm above the PCB (MX spec). The case is about 16.6 mm tall without feet.
-- The plate is closed over the controller, so nothing shows from the top. The USB-C opening is in the top wall below PCB level, and there's a matching notch in the bottom plate for the plug.
+- Stack heights: bottom plate 2 mm, then 8 mm of space for the battery and hot-swap sockets, the PCB (1.6 mm), and the plate top 5 mm above the PCB (MX spec). The case is about 16.6 mm tall without feet.
+- The nano sits on top of the PCB, taller than the plate, so it has its own printed cover (`case/*_nano_cover.stl`, about 4 mm above the plate, print it top-down) over an opening in the plate, held by two M2 × 6 screws into the case wall. Its height follows `NANO_LIFT`. The USB-C opening is in the top wall, above the PCB, through the cover's end wall.
 - The bottom plate has:
-  - a pocket under the nano with a 0.6 mm floor, for USB-C clearance
   - a battery bay (53 × 36 mm inside, for a 503450 cell) with a gap in its wall for the leads
   - a reset hole
   - posts that support the PCB
@@ -118,7 +120,7 @@ apart, so the module's own pin header fits. Wire by the printed names: some modu
 - The power switch is in a slot on the inner wall. Use a fingernail or toothpick to slide it.
 - Print the top shell plate-down and the bottom plate flat. No supports are needed.
 - Switch holes are 14.05 mm. Change `SW_HOLE` in `scripts/case.py` if your printer runs tight or loose.
-- If your sockets are taller than about 3.3 mm, raise `PCB_BOT` in `scripts/case.py` and re-run.
+- Measure your nano's height above the PCB (to its underside) and set `NANO_LIFT` in `scripts/case.py`, then re-run.
 
 ## Before ordering / first build
 A step-by-step checklist is in [`BUILD.md`](BUILD.md).

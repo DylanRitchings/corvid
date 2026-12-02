@@ -28,17 +28,19 @@ def text(s, x, y, layer, size, angle=0, bold=False):
     b.Add(t)
 
 
-# B silk is read from the B side (left half), F silk from the F side (right half). RAW is pad 1 on the left, pad 13 on the right.
+# B silk is read from the B side (the left half's down side), F silk from the F side (the right half's down side).
+# The nano goes on the UP side, chips facing the PCB, so each face carries both halves' RAW marks:
+# RAW is pad 1 on the left half and pad 13 on the right, whichever face you look at.
 pad = {p.GetNumber(): p.GetPosition() for p in mcu.Pads() if p.GetNumber() in ('1', '13')}
-for layer, side, jp, raw, inward, who in [(pcbnew.B_SilkS, 'LEFT', 'JP1', '1', 1, 'L'), (pcbnew.F_SilkS, 'RIGHT', 'JP2', '13', -1, 'R')]:
-    c = mcu.GetPosition()
-    text(f'Corvid 5x6+5  {side} HALF\nsolder all parts on THIS side\n+ bridge {jp} (not {"JP2" if jp == "JP1" else "JP1"})\nNANO: CHIPS FACE OUT',
+c = mcu.GetPosition()
+for layer, side, jp in [(pcbnew.B_SilkS, 'LEFT', 'JP1'), (pcbnew.F_SilkS, 'RIGHT', 'JP2')]:
+    text(f'Corvid {side} HALF: this side down\nparts on this side, bridge {jp}\nNANO on TOP, chips facing PCB\nnano RAW pin on RAW {side[0]} pad',
          c.x, c.y - mm(1), layer, 0.8, 90)
-    # "RAW" beside the RAW pad, inside the pin rows (the pad row is at the left edge of the nano for pad 1, right for 13)
-    p = pad[raw]
-    text('RAW' + TAG, p.x + inward * mm(2.6), p.y + mm(0.6), layer, 1.0, 90, True)
+    for num, inward, who in [('1', 1, 'L'), ('13', -1, 'R')]:  # pad 1 row at -x, pad 13 row at +x
+        p = pad[num]
+        text(f'RAW {who}{TAG}', p.x + inward * mm(2.6), p.y + mm(1.6), layer, 1.0, 90, True)
     j = fps[jp].GetPosition()
-    text(f'BRIDGE ({who}){TAG}', j.x - mm(7), j.y, layer, 0.9, 0, True)
+    text(f'BRIDGE ({side[0]}){TAG}', j.x - mm(7), j.y, layer, 0.9, 0, True)
 
 b.Save(PCB)
 print('silk added')

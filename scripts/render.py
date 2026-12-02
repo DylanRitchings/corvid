@@ -82,7 +82,8 @@ def full_render(path):
     parts = []
     for side in 'lr':
         top, bot, _ = case.build(side)
-        parts += [(bot, '#2b2b2e'), (top, '#3c3d42'), (case.build_cover(side), '#55575e')]
+        parts += [(bot, '#2b2b2e'), (top, '#3c3d42'), (case.build_cover(side), '#55575e'),
+                  (case.build_cover(side, 'nano'), '#55575e')]
         parts += keycaps(side)
     # one collection so matplotlib depth-sorts faces across parts (per-part collections draw in list order)
     vs, fs, cs, n = [], [], [], 0
@@ -116,9 +117,9 @@ if __name__ == '__main__':
     full_render(os.path.join(case.ROOT, 'previews', 'render_full.png'))
     top, bot, _ = case.build('l')
     slices(top, os.path.join(case.ROOT, 'previews', 'case_slices_left.png'),
-           [(case.PCB_BOT - 1, 'USB + switch slots'), (case.PLATE_TOP - 2.5, 'clip pockets, cover screw bosses'),
-            (case.PLATE_TOP - 0.5, 'plate: switch holes, trackpad opening')])
-    view([(bot, '#555555'), (top, '#d8d8e0'), (case.build_cover('l'), '#9aa7c7')],
-         os.path.join(case.ROOT, 'previews', 'case_left_assembled.png'), title='Left half – top shell on bottom plate, trackpad cover')
+           [(case.PCB_BOT - 1, 'power switch slot'), (case.PLATE_TOP - 2.5, 'USB slot, clip pockets, cover screw bosses'),
+            (case.PLATE_TOP - 0.5, 'plate: switch holes, trackpad + nano openings')])
+    view([(bot, '#555555'), (top, '#d8d8e0'), (case.build_cover('l'), '#9aa7c7'), (case.build_cover('l', 'nano'), '#9aa7c7')],
+         os.path.join(case.ROOT, 'previews', 'case_left_assembled.png'), title='Left half – top shell on bottom plate, trackpad + nano covers')
     view([(top, '#d8d8e0')], os.path.join(case.ROOT, 'previews', 'case_top_underside.png'), elev=-60, azim=-80, title='Top shell from below (clip pockets / ribs)')
     view([(bot, '#555555')], os.path.join(case.ROOT, 'previews', 'case_bottom_plate.png'), elev=50, azim=-80, title='Bottom plate (PCB support posts)')

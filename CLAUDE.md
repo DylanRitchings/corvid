@@ -2,7 +2,8 @@
 
 Repo: github.com/DylanRitchings/corvid (public). Name "Corvid" (was "Corne+" / corne_plus).
 Split ergonomic keyboard: Corne 6×3 alpha block + number row + F-row + a 5-key curved thumb fan per half
-(35 keys/half, 70 total). Hot-swap MX, wireless nice!nano v2 mounted UNDER the PCB, ZMK firmware,
+(35 keys/half, 70 total). Hot-swap MX, wireless nice!nano v2 socketed ON TOP of the PCB (chips facing the PCB, user's
+choice, 2026-12-02; it has its own printed cover), ZMK firmware,
 3D-printed case (top shell with integrated plate + bottom plate). Everything is generated from source —
 edit the sources and regenerate, never hand-edit generated files (except routing in KiCad, see below).
 
@@ -14,7 +15,8 @@ edit the sources and regenerate, never hand-edit generated files (except routing
 - [x] 2026-12-01: firmware builds on GitHub Actions (both halves, trackpad driver + split pointing compiled in).
 - [ ] Trackpad: not hardware-tested; bench-test a TPS43 on a spare nice!nano before fabbing if possible.
       Wire it in the TP1 holes' order (from the datasheet). Unknown: whether AliExpress modules include an FFC cable.
-- [ ] No copper pours near the nice!nano (MCU1) — it sits under the PCB; a pour kills Bluetooth range.
+- [ ] No copper pours near the nice!nano (MCU1); a pour kills Bluetooth range.
+- [ ] Measure the user's nano socket height and set `NANO_LIFT` in case.py (default 5 mm guess).
 - [ ] Optional: JLCPCB/PCBWay assembly files (BOM + CPL) for the SMD parts.
 - [ ] Test-print one top shell and check switch fit (SW_HOLE in case.py) before printing everything.
 
@@ -35,10 +37,11 @@ npx ergogen@4 ergogen -o out --debug     # layout -> out/points, out/outlines (D
 <kicad-python> scripts/export_fp.py      # out/footprints.json (footprint + pad boxes; case.py mirrors it for the right)
 [--reroute only] <kicad-python> scripts/prep_pcb.py   # pcb/reversible.kicad_pcb (rules, LEFT/RIGHT labels) + .dsn
 [--reroute only] <kicad-python> scripts/route.py      # Freerouting (nix `freerouting`), 0.35 mm edge keepout
+<kicad-python> scripts/silk.py           # builder silk on pcb/ (side text, RAW L/R marks, BRIDGE (L)/(R)); silk only
 <kicad-python> scripts/check_pcb_sync.py # fails if pcb/ parts no longer match ergogen -> use --reroute
 kicad-cli pcb drc (errors fail the build) / export gerbers + drill / render   # gerbers/*.zip, pcb/renders/*.png
 <kicad-python> scripts/fit_print.py + kicad-cli pcb export pdf   # previews/pcb_fit_a4.pdf (1:1 parts-side print)
-python3 scripts/case.py, mount.py        # case/*.stl (per half: top case, bottom plate, trackpad cover)
+python3 scripts/case.py, mount.py        # case/*.stl (per half: top case, bottom plate, trackpad + nano covers)
 python3 scripts/preview.py               # previews/layout.png
 python3 scripts/print_a4.py              # previews/layout_a4.pdf (1:1 hand-test printout, trackpad included)
 python3 scripts/render.py                # previews/render_full.png (both halves + keycaps), case_*.png,
@@ -77,7 +80,8 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
   cols outer→inner = 21, 20, 19, 18, 15, 14; rows fn=5, num=6, top=7, home=8, bottom=9, thumb=4.
   Thumbs t1..t5 use cols 18, 15, 14, 19, 20.
 - Reversible: left half = parts on B, right half = board flipped, parts on F. Nano always socketed on the
-  down side, components facing away from the PCB, so on the right every pad meets the opposite row's pin
+  UP side, components facing the PCB (electrically identical to "down side, chips away": the chips point down
+  either way; chips-up would swap the rows and put BAT on TX). On the right every pad meets the opposite row's pin
   (21↔2, 20↔3, 19↔4, 18↔5, 15↔6, 14↔7, 16↔8, 10↔9, RAW↔TX, GND↔RX, RST↔GND, VCC↔GND).
   GPIO pads carry left-build net names; the right ZMK overlay uses the partner pins.
 - Power: JST1 (3-hole, either side) BAT_P/GND → T1 (slider, B) → RAW pad R1, or T2 (slider, F) → RAW_RIGHT pad L1.
@@ -89,23 +93,29 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
   (F, from VCC_RIGHT pad L4). Bridging both shorts VCC to GND. Internal I2C pull-ups only (100 kHz); optional 0805 4.7 kΩ pull-up pads (R1: SDA→TP_VCC, R2: SCL→TP_VCC, footprint `pullup_rev`, pads on both sides) beside the TP1 holes, left empty unless the bus is flaky.
   ~2.7 mA touching / tens of µA idle; powered from switched VCC so ZMK cuts it on sleep. Battery bay was
   enlarged to ~1000 mAh (2026-12-01) to cover the trackpad's draw.
-- Optional OLED: `oled_header_rev` (DISP1), 4 through-hole holes GND/VCC/SCL/SDA at 2.54 mm between the nano's pin rows at its non-USB
-  end. SDA/SCL = the trackpad's P2/P3 nets, VCC = TP_VCC (same solder jumper). Case (top plate window) and ZMK display config are NOT done yet.
+- Optional OLED: `oled_header_rev` (DISP1), 4 through-hole holes GND/VCC/SCL/SDA at 2.54 mm just past the nano's non-USB
+  end (1.5 mm clear of its board, so a header fits beside the socketed nano; module lies over it). SDA/SCL = the
+  trackpad's P2/P3 nets, VCC = TP_VCC (same solder jumper). Case (nano cover window) and ZMK display config are NOT done yet.
 - Hot-swap Kailh MX sockets and diodes (SOD-123 / THT combo footprint) on both sides.
 - pcbnew SWIG quirk: delete items with `Delete()`, not `Remove()`, or later objects come back as raw SwigPyObject.
 
 ## Case (scripts/case.py) — key parameters at the top of the file
-- Z stack: bottom plate 0–2, space under PCB 2–10 (nano on ~3.3 mm sockets + battery), PCB 10–11.6,
+- Z stack: bottom plate 0–2, space under PCB 2–10 (battery + hot-swap sockets), PCB 10–11.6,
   plate top 16.6 (MX: 5 mm above PCB). Plate 1.5 mm at switch clips + 2 mm ribs between switches.
-- `PCB_BOT` (raise if sockets are taller), `SW_HOLE` 14.05, `SW_POCKET` 15.6, `WALL` 2.6, `CLEAR` 0.5,
-  `SCREW_HOLE` 1.8 (M2 self-tap; 3.2 for heat-set inserts), `NANO_FLOOR` 0.6.
+- `PCB_BOT`, `SW_HOLE` 14.05, `SW_POCKET` 15.6, `WALL` 2.6, `CLEAR` 0.5,
+  `SCREW_HOLE` 1.8 (M2 self-tap; 3.2 for heat-set inserts), `NANO_LIFT` (PCB top to nano underside, measure).
+- Nano cover (`NANO_*`, `nano_geom`, `covers`, `build_cover(side, 'nano')`): opening = nano + OLED holes + 1 mm,
+  clipped to the cavity; cover top = PCB_TOP + NANO_LIFT + 1.6 + 1 + skin (~4 mm above the plate). Two ears
+  (farthest-point picked, may stand on the case wall, clear of keycaps, trackpad cover and the USB slot), M2 × 6.
+  `usb_cut` slots both the wall and the cover end wall around the receptacle (under the nano, z PCB_TOP + NANO_LIFT − 1.6).
+  Case bosses exclude a zone around the MCU so they never meet the cover ears.
 - Battery bay `BAT_L/BAT_W` 53 × 36 (503450, ~1000 mAh, max 5 mm thick: sockets hang to ~z 8). Starts centred
   between index_home and inner_bottom and slides toward the outer columns until it fits the cavity (the
   notch under the trackpad area blocks the inner end); fails the build if it can't fit.
 - MagSafe mount (`MAG_*`): 57 mm × 1 mm puck recess on the bottom plate's underside + a lip inside locating a
   stick-on magnet ring over it (1 mm plastic between). Auto-placed nearest the board centroid clear of battery bay,
   electronics, reset hole and feet; PCB posts avoid the ring annulus but may stand inside its 44 mm hole.
-- Top shell: closed plate (no window), USB-C slot in the top wall below PCB level, power-switch slot in the inner wall,
+- Top shell: plate with trackpad + nano openings (covers on top), USB-C slot in the top wall above the PCB, power-switch slot in the inner wall,
   7 screw bosses as "ears" outside the wall (farthest-point picked, with the USB / power-switch zones excluded
   BEFORE picking so the count stays 7). Exported flipped (plate on bed).
 - Trackpad (`TP_*`, `tp_geom`, `build_cover`): separate raised cover `case/*_trackpad_cover.stl` (exported
@@ -113,7 +123,7 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
   0.2–1.2 mm), walls 1.6, two full-height screw ears (top/bottom sides, 6 mm in from the inner-column end),
   M2 × 12 from the top into `TP_BOSS_H` bosses under the plate. Shell has an opening = module + 0.3 for the wires.
   Cover-to-keycap gap is ~2.1 mm (why `tp_x` uses 3.5 mm); keep it >= 1.5 if you move things.
-- Bottom plate: nano pocket, USB plug notch, reset poke hole, battery bay, PCB support posts (auto-placed away from
+- Bottom plate: reset poke hole, battery bay, PCB support posts (auto-placed away from
   pads), 4 rubber-feet recesses, countersunk screw holes.
 - Footprint positions come from out/footprints.json (right = mirrored) — if you move parts in config.yaml, re-run export_fp.py.
 - Fits a Bambu A1 mini (180 mm bed) one part per plate: parts are ~174 × 156 mm. Keep them under 180.

@@ -1,6 +1,7 @@
 """Build 3D-printable case (top shell with integrated plate + bottom plate) for both halves.
 
-Stack (z, mm):  bottom plate 0-2 | nice!nano/battery space 2-10 | PCB 10-11.6 | switch housing | plate 15.1-16.6
+Stack (z, mm):  bottom plate 0-2 | battery space 2-10 | PCB 10-11.6 | switch housing | plate 15.1-16.6
+The nice!nano is socketed on TOP of the PCB, chips facing the PCB, under a separate raised cover (like the trackpad's).
 """
 import sys, math, json
 import os, numpy as np, trimesh
@@ -12,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geom import *
 
 BOTTOM_T = 2.0
-PCB_BOT = 10.0                  # 8mm under the PCB: socketed nice!nano + battery
+PCB_BOT = 10.0                  # 8mm under the PCB: battery + hot-swap sockets
 PCB_T = 1.6
 PCB_TOP = PCB_BOT + PCB_T
 PLATE_TOP = PCB_TOP + 5.0       # MX spec: plate top 5mm above PCB top
@@ -26,8 +27,10 @@ BOSS_R = 3.6
 SCREW_HOLE = 1.8                # M2 self-tapping into plastic (use 3.2 for heat-set inserts)
 SCREW_CLEAR = 2.3
 HEAD_D, HEAD_H = 4.2, 1.4
-USB_W = 13.0                    # USB-C plug overmould clearance
-NANO_FLOOR = 0.6                # bottom plate thickness left under the nice!nano
+USB_W, USB_H = 13.0, 8.0        # USB-C plug overmould clearance
+NANO_LIFT = 5.0                 # PCB top to the nano's underside on your sockets: MEASURE yours and set this
+NANO_CLEAR = 1.0                # nano cover: gap around the nano (and the OLED holes past its end) and above it
+NANO_SKIN = 1.5                 # nano cover top thickness
 RESET_HOLE = 3.5
 BAT_L, BAT_W = 53.0, 36.0       # battery bay: 503450 (5 x 34 x 50 mm, ~1000 mAh) or anything smaller.
                                 # Cells must be <= 5 mm thick: the hot-swap sockets hang down to ~z 8.
@@ -102,15 +105,53 @@ def tp_geom(side):
     return tp.buffer(TP_CLEAR, join_style=2), [Point(x, maxy + off), Point(x, miny - off)]
 
 
-def build_cover(side):
-    """Raised trackpad cover, in place (sits on the plate top). Pad tapes to the underside of the skin."""
-    tp_in, ears = tp_geom(side)
-    outer = unary_union([tp_in.buffer(TP_WALL, join_style=2)] + [e.buffer(TP_EAR_R, 48) for e in ears])
-    z0, z1 = PLATE_TOP, PLATE_TOP + TP_RAISE
-    cover = prism(outer, z0, z1) - prism(tp_in, z0 - 1, z1 - TP_SKIN)
+def usb_cut(side):
+    """USB-C slot through the wall (and the nano cover's end wall), around the receptacle on the nano's
+    underside: it sits on top of the PCB, chips (and port) facing down."""
+    m = fp_boxes(side)['MCU1']
+    cx, z = (m[0] + m[1]) / 2, PCB_TOP + NANO_LIFT - 1.6
+    return prism(box(cx - USB_W / 2, m[3] - 12, cx + USB_W / 2, m[3] + 15), z - USB_H / 2, z + USB_H / 2)
+
+
+def nano_geom(side, tp_in):
+    """Nano cover opening (nano + OLED holes + clearance) and two ear centres, clear of keycaps and the trackpad."""
+    fps = fp_boxes(side)
+    m, d = fps['MCU1'], fps['DISP1']
+    board = dxf_polygon(f'board_{side}')
+    n_in = box(min(m[0], d[0]), min(m[2], d[2]), max(m[1], d[1]), max(m[3], d[3])).buffer(NANO_CLEAR, join_style=2)
+    n_in = n_in.intersection(board.buffer(CLEAR, join_style=1))  # the nano is at the board edge: don't cut the wall
+    caps = unary_union([key_rect(p, 18.5, 18.5) for p in side_points(pts, side).values()])
+    cx = (m[0] + m[1]) / 2
+    # ears may stand on the case wall (solid there, so the screw bites straight into it), not past the case edge,
+    # under a keycap, on the trackpad cover or over the USB slot
+    bad = box(*board.buffer(50).bounds).difference(board.buffer(CLEAR + WALL - TP_EAR_R, join_style=1))
+    bad = unary_union([bad, caps.buffer(TP_EAR_R + 0.3), tp_in.buffer(TP_WALL + TP_EAR_R + 0.3),
+                       box(cx - USB_W / 2 - TP_EAR_R, m[3] - 12, cx + USB_W / 2 + TP_EAR_R, m[3] + 15)])
+    ears = boss_points(None, n_in.buffer(TP_WALL + TP_EAR_R - 1.0, join_style=2), 2, avoid=bad)
+    if n_in.buffer(TP_WALL).intersects(caps):
+        raise SystemExit(f'{side}: nano cover runs under a keycap')
+    return n_in, ears
+
+
+def covers(side):
+    """Raised covers screwed onto the plate over openings: {name: (opening, ears, top z, skin)}."""
+    tp_in, tp_ears = tp_geom(side)
+    n_in, n_ears = nano_geom(side, tp_in)
+    return {'trackpad': (tp_in, tp_ears, PLATE_TOP + TP_RAISE, TP_SKIN),
+            'nano': (n_in, n_ears, PCB_TOP + NANO_LIFT + 1.6 + NANO_CLEAR + NANO_SKIN, NANO_SKIN)}
+
+
+def build_cover(side, which='trackpad'):
+    """Raised cover, in place (sits on the plate top). The trackpad tapes to the underside of its skin."""
+    inner, ears, z1, skin = covers(side)[which]
+    outer = unary_union([inner.buffer(TP_WALL, join_style=2)] + [e.buffer(TP_EAR_R, 48) for e in ears])
+    z0 = PLATE_TOP
+    cover = prism(outer, z0, z1) - prism(inner, z0 - 1, z1 - skin)
     for e in ears:
         cover -= prism(e.buffer(SCREW_CLEAR / 2, 32), z0 - 1, z1 + 1)
         cover -= prism(e.buffer(TP_HEAD_D / 2, 32), z1 - TP_HEAD_H, z1 + 1)
+    if which == 'nano':
+        cover -= usb_cut(side)
     return cover
 
 
@@ -138,22 +179,19 @@ def build(side):
     boss_line = board.buffer(CLEAR + WALL * 0.55, join_style=1)
     # keep bosses away from the USB / power-switch openings (excluded before picking, so we always get 7)
     mcu = fps['MCU1']; sw = fps['T1']; rst = fps['B1']
-    usb_zone = box(mcu[0] - 3, mcu[3] - 25, mcu[1] + 3, mcu[3] + 30)
+    usb_zone = box(mcu[0] - 10, mcu[2] - 10, mcu[1] + 10, mcu[3] + 30)  # also clear of the nano cover's ears
     sw_zone = box(sw[0] - 30, sw[2] - 8, sw[1] + 30, sw[3] + 8)
     bosses = boss_points(board, boss_line, 7, avoid=unary_union([usb_zone, sw_zone]))
     ears = unary_union([b.buffer(BOSS_R, 48) for b in bosses])
     outer = unary_union([shell, ears]).buffer(0.8, join_style=1).buffer(-0.8, join_style=1)
 
     # --- openings -----------------------------------------------------------------
-    # The nice!nano hangs under the PCB, so the plate is closed over the MCU area.
-    # Under the plate there we skip the ribs: room for the socket solder tails.
+    # The nice!nano sits on top of the PCB under its own cover (plate opening, see covers()).
+    # Elsewhere in the MCU area we skip the ribs under the plate.
     elec = box(min(mcu[0], rst[0], fps['JST1'][0], sw[0]) - 1.5, min(rst[2], sw[2], fps['JST1'][2]) - 1.5,
                max(mcu[1], sw[1]) + 1.5, mcu[3] + 1.5)
     keyzone = unary_union([key_rect(p, SW_POCKET + 1.0, SW_POCKET + 1.0) for p in sp.values()])
     mcu_relief = elec.difference(keyzone).intersection(cavity)
-    # USB-C slot in the wall, BELOW the PCB (port is on the underside of the nano)
-    usb_cx = (mcu[0] + mcu[1]) / 2
-    usb_slot = box(usb_cx - USB_W / 2, mcu[3] - 12, usb_cx + USB_W / 2, mcu[3] + 15)
     # power-switch slot in the inner wall, at the switch actuator height
     sw_cy = (sw[2] + sw[3]) / 2
     if side == 'l':
@@ -170,14 +208,14 @@ def build(side):
     top -= prism(pockets.intersection(cavity), BOTTOM_T, PLATE_TOP - PLATE_T)       # clip pockets
     top -= prism(mcu_relief, BOTTOM_T, PLATE_TOP - PLATE_T)                         # no ribs over MCU
     top -= prism(sw_holes, BOTTOM_T, PLATE_TOP + 1)                                  # switch holes
-    top -= prism(usb_slot, BOTTOM_T - 0.01, PCB_BOT + 0.3)
+    top -= usb_cut(side)
     top -= prism(sw_slot, PCB_BOT - 4.0, PCB_BOT + 0.5)
-    # trackpad: opening in the plate under the cover (wires to TP1), screw bosses under the plate for its ears
-    tp_in, ears = tp_geom(side)
-    top -= prism(tp_in, BOTTOM_T, PLATE_TOP + 1)
-    for e in ears:
-        top += prism(e.buffer(TP_EAR_R, 32).intersection(cavity), PLATE_TOP - PLATE_T - TP_BOSS_H, PLATE_TOP - 0.01)
-        top -= prism(e.buffer(SCREW_HOLE / 2, 32), PLATE_TOP - PLATE_T - TP_BOSS_H - 0.01, PLATE_TOP + 1)
+    # trackpad + nano covers: opening in the plate under each, screw bosses under the plate for their ears
+    for c_in, c_ears, _, _ in covers(side).values():
+        top -= prism(c_in, BOTTOM_T, PLATE_TOP + 1)
+        for e in c_ears:
+            top += prism(e.buffer(TP_EAR_R, 32).intersection(cavity.buffer(0.3)), PLATE_TOP - PLATE_T - TP_BOSS_H, PLATE_TOP - 0.01)
+            top -= prism(e.buffer(SCREW_HOLE / 2, 32), PLATE_TOP - PLATE_T - TP_BOSS_H - 0.01, PLATE_TOP + 1)
     for b in bosses:
         top -= prism(b.buffer(SCREW_HOLE / 2, 32), BOTTOM_T - 0.01, PLATE_TOP - 1.2)
 
@@ -186,11 +224,6 @@ def build(side):
     for b in bosses:
         bot -= prism(b.buffer(SCREW_CLEAR / 2, 32), -1, BOTTOM_T + 1)
         bot -= prism(b.buffer(HEAD_D / 2, 32), -1, HEAD_H)
-    # pocket under the nice!nano (USB-C receptacle is the lowest point)
-    nano = box(mcu[0] - 1.0, mcu[2] - 1.0, mcu[1] + 1.0, mcu[3] + 1.0)
-    bot -= prism(nano.intersection(cavity), NANO_FLOOR, BOTTOM_T + 1)
-    # notch so the USB-C plug overmould clears the bottom plate edge
-    bot -= prism(box(usb_cx - USB_W / 2, mcu[3] - 2.0, usb_cx + USB_W / 2, mcu[3] + 15), -1, BOTTOM_T + 1)
     # reset access hole (poke with a paperclip / SIM tool)
     rc = Point((rst[0] + rst[1]) / 2, (rst[2] + rst[3]) / 2)
     bot -= prism(rc.buffer(RESET_HOLE / 2, 32), -1, BOTTOM_T + 1)
@@ -222,7 +255,7 @@ def build(side):
     minx, miny, maxx, maxy = inner.bounds
     for tgt in [(minx, maxy), (minx, miny), (maxx, maxy), (maxx, miny)]:
         cands = [inner.exterior.interpolate(inner.exterior.length * i / 300) for i in range(300)]
-        cands = [q for q in cands if q.distance(nano) > 6.5 and q.distance(rc) > 7]
+        cands = [q for q in cands if q.distance(rc) > 7]
         feet.append(min(cands, key=lambda q: (q.x - tgt[0]) ** 2 + (q.y - tgt[1]) ** 2))
     for f in feet:
         bot -= prism(f.buffer(5.3, 48), -1, 0.8)
@@ -285,5 +318,7 @@ if __name__ == '__main__':
         b = save(bot, os.path.join(CASE, f'{nm}_bottom_plate.stl'))
         c = save(build_cover(side), os.path.join(CASE, f'{nm}_trackpad_cover.stl'), mirror_z=True)  # skin on bed
         assert c.is_watertight, f'{nm} trackpad cover not watertight'
+        c = save(build_cover(side, 'nano'), os.path.join(CASE, f'{nm}_nano_cover.stl'), mirror_z=True)
+        assert c.is_watertight, f'{nm} nano cover not watertight'
         print(nm, meta, 'top watertight', t.is_watertight, 'bottom watertight', b.is_watertight,
               'top size', np.round(t.extents, 1))

@@ -12,7 +12,8 @@ end are the things most likely to need a second try.
       2 trackpads. Cables, switches and connectors come in packs, so one pack is plenty.
 - [ ] **Print `previews/pcb_fit_a4.pdf` at 100 %** (no "fit to page"). The board is 162.8 mm wide: measure it.
       Lay the real parts on it and check each one fits its outline:
-  - [ ] nice!nano sits on its footprint, USB toward the side marked USB
+  - [ ] nice!nano sits on its footprint, USB toward the side marked USB (the print shows the down side: the nano
+        goes on the other side, so check its outline, not which pad is which)
   - [ ] a hot-swap socket lines up with its pads
   - [ ] the battery plug fits the JST connector outline
   - [ ] the slide switch fits
@@ -40,15 +41,16 @@ Do these checks before soldering anything.
 ## 3. Soldering order (do each half separately)
 
 The board is reversible. With "LEFT HALF" facing down it is the left half. Flip it so "RIGHT HALF" faces down for
-the right half. **Every part goes on the side that faces down.** The key switches go in from the other side.
+the right half. **Every part goes on the side that faces down, except the nano** (top side, step 2). The key
+switches go in from the top.
 Ignore the empty copy of each footprint on the top side.
 
 1. [ ] Hot-swap sockets and diodes (diode stripe toward the line on the silkscreen).
-2. [ ] nice!nano sockets, then the nano. **Its chips must face AWAY from the board** (out of the bottom of the
-       keyboard), on the side the silkscreen says "NANO: CHIPS FACE OUT". Chips-in swaps the pin rows and the power
-       switch then puts battery voltage on the TX pin (P0.06, 3.6 V max): that can kill the nano. The "RAW" mark on
-       the silkscreen is the pad that must meet the nano's RAW pin. Nanos pre-soldered with the chips facing the PCB
-       (as on a normal Corne) must be desoldered and re-fitted: pins/sockets on the side opposite the chips.
+2. [ ] nice!nano sockets on the **top** side (the one exception: the nano goes on the side facing up, like a
+       normal Corne), soldered from below. Then the nano, **chips facing the PCB**, USB toward "USB". Its RAW pin
+       must land on the pad marked **RAW L** (left half) or **RAW R** (right half). Upside down (chips facing up), the
+       pin rows swap and the power switch puts battery voltage on the TX pin (P0.06, 3.6 V max): that can kill it.
+       Measure the gap from the PCB to the nano's underside and set `NANO_LIFT` in `scripts/case.py` (default 5 mm).
 3. [ ] **Power check with no battery:** with a multimeter, make sure there is no short between the positive
        pins (RAW, VCC, battery +) and ground.
 4. [ ] Power from USB. Short each socket's two contacts with tweezers one at a time: every key should register.
@@ -84,15 +86,15 @@ Ignore the empty copy of each footprint on the top side.
 
 - [ ] **Print one top shell first** and check the key switches fit the holes before printing everything.
 - [ ] Check the battery fits its bay (max 5 mm thick, 50 × 34 mm).
-- [ ] M2 self-tapping screws: 14 for the case and 4 × 12 mm for the trackpad covers.
+- [ ] M2 self-tapping screws: 14 for the case, 4 × 12 mm for the trackpad covers and 4 × 6 mm for the nano covers.
 - [ ] Rubber feet in the four recesses on each half.
 
 ## 6b. OLED display (optional, later)
 
-- [ ] The board has four holes (GND, VCC, SCL, SDA) at the non-USB end of the nano area. Leave them empty for now.
-      Their joints sit just under the nano's board, so with the nano fitted add the display from the top face:
-      solder four short wires into the holes from the top side (or fit a header before the nano and trim it flush).
-- [ ] To add a display later you need a reprinted top shell with a window (not designed yet) and a firmware change.
+- [ ] The board has four holes (GND, VCC, SCL, SDA) just past the nano's non-USB end, clear of its board. Leave them
+      empty for now. Later: unplug the nano, solder a header in from the top, and the module lies over the nano
+      (Corne style).
+- [ ] To add a display later you need a reprinted nano cover with a window (not designed yet) and a firmware change.
       Wire by the names printed on the module, since some swap GND and VCC. Bridge the same solder jumper as for the trackpad.
 
 ## 7. Known unknowns (most likely to go wrong)
