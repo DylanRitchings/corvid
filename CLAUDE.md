@@ -131,7 +131,7 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
 - Bottom plate: reset poke hole, battery bay, PCB support posts (auto-placed away from
   pads and the mounts), 4 rubber-feet recesses, through-holes + head recesses for the standoff screws.
 - Footprint positions come from out/footprints.json (right = mirrored) — if you move parts in config.yaml, re-run export_fp.py.
-- Fits a Bambu A1 mini (180 mm bed) one part per plate: parts are ~174 × 156 mm. Keep them under 180.
+- Fits a Bambu A1 mini (180 mm bed) one part per plate: parts are ~169 × 152 mm. Keep them under 180.
 - Geometry: shapely 2D → manifold3d extrude/boolean → trimesh STL. Verify outputs are watertight; render slices
   (see render.py / manifold `.slice(z)`) to check openings line up with footprints.
 
