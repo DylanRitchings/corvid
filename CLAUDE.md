@@ -54,7 +54,7 @@ python3 scripts/preview.py               # previews/layout.png
 python3 scripts/print_a4.py              # previews/layout_a4.pdf (1:1 hand-test printout, trackpad included)
 python3 scripts/render.py                # previews/render_full.png (both halves + keycaps), case_*.png,
                                          # case_slices_left.png (openings vs parts)
-python3 scripts/assembly.py              # previews/assembly_left.glb: block-model 3D assembly (left half), one node
+python3 scripts/assembly.py              # previews/assembly.glb: block-model 3D assembly (both halves), one node
                                          # per part group. Published as a 3D viewer artifact (claude.ai/artifact/
                                          # Vi4v21j6kgqFAUPuKAVCmv; artifacts can't serve .glb, so it ships base64 in a .json)
 ```

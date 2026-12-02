@@ -1,31 +1,33 @@
-"""Simplified 3D model of the assembled LEFT half (block models, not CAD-accurate) from the same footprint data as the
-case: previews/assembly_left.glb (one node per part group). View it in any glTF viewer (e.g. drag it onto
-https://gltf-viewer.donmccurdy.com) or the published 3D page. matplotlib can't depth-sort it, so there's no PNG.
+"""Simplified 3D model of the assembled keyboard, both halves (block models, not CAD-accurate) from the same footprint
+data as the case: previews/assembly.glb (one node per part group, both halves in each). View it in any glTF viewer
+(e.g. drag it onto https://gltf-viewer.donmccurdy.com) or the published 3D page. matplotlib can't depth-sort it, so
+there's no PNG.
 
-Parts are on the down side (B) except switches/keycaps; the nano hangs under the PCB on machined-pin socket strips,
-chips facing the PCB."""
+Parts are on the down side except switches/keycaps; the nano hangs under the PCB on machined-pin socket strips,
+chips facing the PCB. The right half is the same board flipped, i.e. everything mirrored."""
 import os, sys, math, numpy as np, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import case as C
 from shapely.geometry import box, Point
 from shapely import affinity
 
-SIDE = 'l'
+SPREAD = 60.0  # the layout puts the halves almost touching; spread the right one like on a desk (as render.py does)
 
 
-def at(geom, p):
-    """Key-local shapely geometry -> placed at ergogen point p (rotated by its r)."""
-    return affinity.translate(affinity.rotate(geom, p['r'], origin=(0, 0)), p['x'], p['y'])
-
-
-def parts():
+def parts(SIDE, g):
     fps = C.fp_boxes(SIDE)
     sp = C.side_points(C.pts, SIDE)
     pb, pt = C.PCB_BOT, C.PCB_TOP
-    g = {}  # name -> (colour rgba, [manifolds])
+    sx = 1 if SIDE == 'l' else -1   # right half = mirror image
+    dx = 0 if SIDE == 'l' else SPREAD
+
+    def at(geom, p):
+        """Key-local shapely geometry (as drawn for the left half) -> placed at ergogen point p."""
+        geom = affinity.scale(geom, sx, 1, origin=(0, 0))
+        return affinity.translate(affinity.rotate(geom, p['r'], origin=(0, 0)), p['x'], p['y'])
 
     def add(name, colour, man):
-        g.setdefault(name, (colour, []))[1].append(man)
+        g.setdefault(name, (colour, []))[1].append(man.translate((dx, 0, 0)))
 
     top, bot, meta = C.build(SIDE)
     add('case_top', (0.80, 0.80, 0.84, 0.35), top)
@@ -68,7 +70,8 @@ def parts():
     add('jst', (0.92, 0.92, 0.88, 1), C.prism(box(j[0] - 2.5, j[2] - 1.4, j[1] + 2.5, j[3] + 1.4), pb - 4.75, pb))
     t = fps['T1']; tc = ((t[0] + t[1]) / 2, (t[2] + t[3]) / 2)
     add('power_switch', (0.75, 0.75, 0.78, 1), C.prism(box(tc[0] - 1.3, tc[1] - 3.35, tc[0] + 1.3, tc[1] + 3.35), pb - 1.4, pb))
-    add('power_switch', (0.10, 0.10, 0.10, 1), C.prism(box(tc[0] + 1.3, tc[1] - 0.75, tc[0] + 2.8, tc[1] + 0.75), pb - 1.2, pb - 0.2))
+    ax = tc[0] + sx * 2.05  # actuator pokes toward the inner wall
+    add('power_switch', (0.10, 0.10, 0.10, 1), C.prism(box(ax - 0.75, tc[1] - 0.75, ax + 0.75, tc[1] + 0.75), pb - 1.2, pb - 0.2))
     r = fps['B1']; rc = ((r[0] + r[1]) / 2, (r[2] + r[3]) / 2)
     add('reset', (0.75, 0.75, 0.78, 1), C.prism(box(rc[0] - 2.6, rc[1] - 2.6, rc[0] + 2.6, rc[1] + 2.6), pb - 1.6, pb))
 
@@ -85,7 +88,6 @@ def parts():
         add('standoffs', (0.79, 0.64, 0.23, 1), C.prism(hexa, C.BOTTOM_T, pb))
         add('screws', (0.55, 0.56, 0.60, 1), C.prism(c.buffer(1.75, 24), C.PLATE_TOP - 1.4, C.PLATE_TOP - 0.1))
         add('screws', (0.55, 0.56, 0.60, 1), C.prism(c.buffer(1.75, 24), -0.4, C.BOT_HEAD_H))
-    return g
 
 
 def to_scene(g):
@@ -105,10 +107,12 @@ def to_scene(g):
 
 
 if __name__ == '__main__':
-    g = parts()
+    g = {}  # part group -> (colour rgba, [manifolds of both halves])
+    for side in 'lr':
+        parts(side, g)
     scene = to_scene(g)
     lo, hi = scene.bounds
     scene.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, 0])
-    out = os.path.join(C.ROOT, 'previews')
-    scene.export(os.path.join(out, 'assembly_left.glb'))
-    print('assembly: groups', len(g), 'glb', round(os.path.getsize(os.path.join(out, 'assembly_left.glb')) / 1e6, 1), 'MB')
+    path = os.path.join(C.ROOT, 'previews', 'assembly.glb')
+    scene.export(path)
+    print('assembly: groups', len(g), 'glb', round(os.path.getsize(path) / 1e6, 1), 'MB')
