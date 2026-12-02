@@ -83,6 +83,12 @@ Ignore the empty copy of each footprint on the top side.
 - [ ] M2 self-tapping screws: 14 for the case and 4 × 12 mm for the trackpad covers.
 - [ ] Rubber feet in the four recesses on each half.
 
+## 6b. OLED display (optional, later)
+
+- [ ] The board has four holes (GND, VCC, SCL, SDA) at the non-USB end of the nano area. Leave them empty for now.
+- [ ] To add a display later you need a reprinted top shell with a window (not designed yet) and a firmware change.
+      Wire by the names printed on the module, since some swap GND and VCC. Bridge the same solder jumper as for the trackpad.
+
 ## 7. Known unknowns (most likely to go wrong)
 
 - The trackpad connector pitch is **unconfirmed**. 1.0 mm is a photo-based guess. If it is 0.5 mm you need the other

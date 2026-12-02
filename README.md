@@ -62,6 +62,18 @@ Fit it like this:
   about 2.7 mA while you touch it and tens of µA idle (IQS5xx datasheet). With a ~1000 mAh 503450 cell that
   is roughly 2–6 months per charge depending on how much you mouse (about 1–3 weeks with a 110 mAh cell).
 
+## OLED display (optional, can be added later)
+The board has four solder holes for an I2C OLED (SSD1306, for example a 0.91" 128 × 32 module about 30 × 11.5 mm),
+labelled **GND, VCC, SCL, SDA**, at the non-USB end of the nano's area, between its two pin rows. They are 2.54 mm
+apart, so the module's own pin header fits. Wire by the printed names: some modules swap GND and VCC.
+- **Power and bus:** SDA and SCL are shared with the trackpad (the OLED answers at 0x3C, the trackpad at 0x74). VCC comes
+  from the same switched supply as the trackpad, so bridge the same solder jumper for the side you populate.
+- **Case:** the case is **not** changed for it yet. The top plate is closed over the nano. To use a display later,
+  reprint the top shell with a window over the module (the plate is about 4 mm above the board there, enough for a
+  thin module); the bottom plate and the PCB don't change. Until then, leave the holes empty.
+- **Firmware:** also not set up. ZMK supports SSD1306 displays, so this needs config changes later.
+- **Battery:** an OLED draws about 5–10 mA while lit, so expect shorter battery life unless the screen blanks when idle.
+
 ## Electronics
 - MCU: **nice!nano v2, socketed on the down-facing side of the PCB** with its components facing down, away from the PCB. Use low-profile machined-pin sockets (Mill-Max 315-43-112-41-003000 or similar) with matching pins on the nano. USB-C points to the top edge (marked USB on the silkscreen).
 - Wireless split over Bluetooth with ZMK. There's no TRRS jack. The left half is the central.

@@ -89,6 +89,8 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
   (F, from VCC_RIGHT pad L4). Bridging both shorts VCC to GND. Internal I2C pull-ups only (100 kHz); optional 0805 4.7 kΩ pull-up pads (R1: SDA→TP_VCC, R2: SCL→TP_VCC, footprint `pullup_rev`, pads on both sides) beside the TP1 holes, left empty unless the bus is flaky.
   ~2.7 mA touching / tens of µA idle; powered from switched VCC so ZMK cuts it on sleep. Battery bay was
   enlarged to ~1000 mAh (2026-12-01) to cover the trackpad's draw.
+- Optional OLED: `oled_header_rev` (DISP1), 4 through-hole holes GND/VCC/SCL/SDA at 2.54 mm between the nano's pin rows at its non-USB
+  end. SDA/SCL = the trackpad's P2/P3 nets, VCC = TP_VCC (same solder jumper). Case (top plate window) and ZMK display config are NOT done yet.
 - Hot-swap Kailh MX sockets and diodes (SOD-123 / THT combo footprint) on both sides.
 - pcbnew SWIG quirk: delete items with `Delete()`, not `Remove()`, or later objects come back as raw SwigPyObject.
 

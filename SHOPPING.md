@@ -58,9 +58,12 @@ Notes for each numbered item are under its table.
 | 17  | 2   | Stick-on MagSafe magnet ring, ≤ 57 mm OD | 5–10   |
 | 18  | 1   | M5 bolt/nut assortment (armrest mount)   | 8–12   |
 | 19  | 1   | Velcro straps (mount deck)               | 4–6    |
-|     |     | **Subtotal**                             | 0–30   |
+| 20  | 1–2 | 0.91" 128×32 SSD1306 I2C OLED (display)  | 2–4    |
+|     |     | **Subtotal**                             | 0–35   |
 
 18. Per arm: 4 × M5 × 40 + 4 nuts, 2 × M5 × 20, 4 × M5 × 16; mouse shelf + 4 × M5 × 12.
+20. Not needed for the first build: the board has four holes for it (GND, VCC, SCL, SDA) but the case and firmware are
+    not set up yet (see README, "OLED display"). Four-pin I2C module, about 30 × 11.5 mm.
 
 ## Total
 

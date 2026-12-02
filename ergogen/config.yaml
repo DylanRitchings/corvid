@@ -300,6 +300,19 @@ pcbs:
           VDD: TP_VCC
           SCL: P3
           RST: P10
+      # Optional I2C OLED (SSD1306): 4 holes at the non-USB end of the MCU area, between the nano's pin rows.
+      # Shares SDA/SCL with the trackpad; power comes from TP_VCC, so bridge the same VCC jumper as for the trackpad.
+      oled:
+        what: oled_header_rev
+        asym: source
+        where:
+          ref: matrix_inner_fn
+          shift: [1U + 2, 0.5U + 2 - 22.9 - 13.81]
+        params:
+          GND: GND
+          VCC: TP_VCC
+          SCL: P3
+          SDA: P2
       # Optional I2C pull-ups for the trackpad (leave empty unless the bus is flaky): 4.7 kΩ 0805, SDA/SCL -> VDD
       pullup_sda:
         what: pullup_rev
