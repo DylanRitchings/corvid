@@ -109,6 +109,7 @@ Fit it like this:
 - If your sockets are taller than about 3.3 mm, raise `PCB_BOT` in `scripts/case.py` and re-run.
 
 ## Before ordering / first build
+A step-by-step checklist is in [`BUILD.md`](BUILD.md).
 1. Print `previews/pcb_fit_a4.pdf` at 100 % (the board is 162.8 mm wide: measure it) and lay the real parts on it:
    nice!nano (USB toward USB, pins on the holes), a hot-swap socket, the JST plug, slide switch and reset button.
 2. Build the firmware with GitHub Actions (see Firmware) before the boards arrive.
