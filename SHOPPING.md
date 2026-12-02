@@ -33,14 +33,17 @@ Notes for each numbered item are under its table.
 | #   | Qty | Part                               | Est. £ |
 | --- | --- | ---------------------------------- | ------ |
 | 11  | 2   | Azoteq TPS43-201A-S                | 20–40  |
-| 12  | 2   | 6-pin FFC cable + 2.54 mm breakout | 4–8    |
+| 12  | 2   | 6P FFC cable, 1.0 mm pitch, 10 cm + 6P FPC breakout, 1.0 mm socket, 2.54 mm holes | 4–8    |
 | 13  | 1   | Silicone wire, 28–30 AWG           | 4–6    |
 | 14  | 1   | Thin double-sided tape (3M 9080)   | 3–5    |
 | 15  | 4   | 4.7 kΩ resistors (optional)        | 0–1    |
 |     |     | **Subtotal**                       | 30–60  |
 
 11. AliExpress; "201A" = standard module with adhesive. End-of-life: buy now.
-12. Check the connector pitch on the listing first. Or skip it and solder wires to the connector.
+12. Buy 2 of each (cables come in packs of 10). **1.0 mm pitch is unconfirmed**: check the TPS43 datasheet
+    first (and the J1 pin order, SDA vs NRST on pins 2/6 differs between revisions). If the tail is 0.5 mm, buy
+    0.5 mm cables and the "With 0.5MM Socket" breakout instead. The breakout's 2.54 mm holes are in two zigzag rows
+    (1 and 2 side by side): wire by the printed numbers. Or skip it and solder wires to the pad's connector.
 13. 6 wires per pad, to the TP1 holes. 14. Only if the pads arrive without adhesive.
 14. Only if I2C is unreliable on the internal pull-ups.
 
