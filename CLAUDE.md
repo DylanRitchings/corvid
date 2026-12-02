@@ -86,7 +86,7 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
   prep_pcb.py deletes T2's peg holes (they duplicate T1's).
 - Trackpad (Azoteq TPS43, IQS572, I2C 0x74, either/both halves): TP1 holes; SDA/SCL/RDY/RST on the free pads
   P2/P3/P16/P10 (= pins 21/20/8/9 on the right). VDD = TP_VCC via jumper JP1 (B, from VCC pad R4) or JP2
-  (F, from VCC_RIGHT pad L4). Bridging both shorts VCC to GND. Internal I2C pull-ups only (100 kHz).
+  (F, from VCC_RIGHT pad L4). Bridging both shorts VCC to GND. Internal I2C pull-ups only (100 kHz); optional 0805 4.7 kΩ pull-up pads (R1: SDA→TP_VCC, R2: SCL→TP_VCC, footprint `pullup_rev`, pads on both sides) beside the TP1 holes, left empty unless the bus is flaky.
   ~2.7 mA touching / tens of µA idle; powered from switched VCC so ZMK cuts it on sleep. Battery bay was
   enlarged to ~1000 mAh (2026-12-01) to cover the trackpad's draw.
 - Hot-swap Kailh MX sockets and diodes (SOD-123 / THT combo footprint) on both sides.

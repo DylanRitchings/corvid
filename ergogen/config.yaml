@@ -300,6 +300,25 @@ pcbs:
           VDD: TP_VCC
           SCL: P3
           RST: P10
+      # Optional I2C pull-ups for the trackpad (leave empty unless the bus is flaky): 4.7 kΩ 0805, SDA/SCL -> VDD
+      pullup_sda:
+        what: pullup_rev
+        asym: source
+        where:
+          ref: matrix_inner_top
+          shift: [tp_x + 9 - 8, tp_y - 2 + 3.81]
+        params:
+          from: P2
+          to: TP_VCC
+      pullup_scl:
+        what: pullup_rev
+        asym: source
+        where:
+          ref: matrix_inner_top
+          shift: [tp_x + 9 - 8, tp_y - 2 - 3.81]
+        params:
+          from: P3
+          to: TP_VCC
       tp_vcc_b:
         what: jumper
         asym: source

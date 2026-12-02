@@ -37,7 +37,7 @@ Notes for each numbered item are under its table.
 | 13  | 2   | 6P FPC breakout, 1.0 mm socket     | 2–4    |
 | 14  | 1   | Silicone wire, 28–30 AWG           | 4–6    |
 | 15  | 1   | Thin double-sided tape (3M 9080)   | 3–5    |
-| 16  | 4   | 4.7 kΩ resistors (optional)        | 0–1    |
+| 16  | 4   | 4.7 kΩ 0805 SMD resistors (optional) | 0–1    |
 |     |     | **Subtotal**                       | 30–60  |
 
 11. AliExpress; "201A" = standard module with adhesive. End-of-life: buy now.
@@ -48,7 +48,8 @@ Notes for each numbered item are under its table.
     wire by the printed numbers.
 14. 6 wires per pad, to the TP1 holes.
 15. Only if the pads arrive without adhesive.
-16. Only if I2C is unreliable on the internal pull-ups.
+16. Only if I2C is unreliable on the internal pull-ups. The board has two empty "4k7" pads per half (SDA and SCL
+    to VDD), 2 resistors per half, so 4 for both.
 
 ## Optional
 

@@ -56,7 +56,8 @@ Fit it like this:
    carbon-filled filaments can conduct). Change `TP_SKIN` in `scripts/case.py` (Azoteq tunes it for 0.2–1.2 mm)
    if it feels numb or noisy. The cover's screws go in from the top, so you can lift it off any time.
 - Pins: SDA/SCL/RDY/RST = 2/3/16/10 on the left, 21/20/8/9 on the right (I2C address 0x74). I2C uses the nRF's
-  internal pull-ups at 100 kHz. If the bus is unreliable, add 4.7 kΩ from SDA and SCL to VDD at the TP1 holes.
+  internal pull-ups at 100 kHz. If the bus is unreliable, fit two 4.7 kΩ 0805 resistors in the pads marked "4k7"
+  beside the SDA and SCL holes (on the side facing down). They connect SDA and SCL to VDD. Leave them empty otherwise.
 - Power: it runs from the nano's switched VCC pin, so ZMK turns it off when the keyboard sleeps. It draws
   about 2.7 mA while you touch it and tens of µA idle (IQS5xx datasheet). With a ~1000 mAh 503450 cell that
   is roughly 2–6 months per charge depending on how much you mouse (about 1–3 weeks with a 110 mAh cell).
