@@ -16,8 +16,8 @@ edit the sources and regenerate, never hand-edit generated files (except routing
 - [ ] Trackpad: not hardware-tested; bench-test a TPS43 on a spare nice!nano before fabbing if possible.
       Wire it in the TP1 holes' order (from the datasheet). Unknown: whether AliExpress modules include an FFC cable.
 - [ ] No copper pours near the nice!nano (MCU1); a pour kills Bluetooth range.
-- [ ] `NANO_LIFT` 6.0 from a rough measurement (~7.6 mm from PCB bottom, unclear if to the nano's underside or top;
-      USB slot made 10 mm tall to cover both). Confirm exactly: PCB top surface to the nano board's underside.
+- [x] `NANO_LIFT` 4.4 (user: ~7.6 mm nano top to PCB underside, rough). Nano top ends ~1 mm above the plate top,
+      so a cover can't be part of the plate-down-printed shell: separate cover (or an open window) is required.
 - [ ] Standoffs: user has 15 mm; recommended buying M2 × 8 (SHOPPING.md "Still to order"). STANDOFF_H stays 8.
 - [ ] Optional: JLCPCB/PCBWay assembly files (BOM + CPL) for the SMD parts.
 - [ ] Test-print one top shell and check switch fit (SW_HOLE in case.py) before printing everything.

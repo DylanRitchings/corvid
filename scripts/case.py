@@ -29,10 +29,10 @@ BOT_HEAD_H = 1.0                # bottom screw head recess (leaves 1 mm of plate
 SCREW_HOLE = 1.8                # M2 self-tapping into plastic (cover screws)
 SCREW_CLEAR = 2.3               # M2 clearance (case screws pass through into the standoffs)
 HEAD_D, HEAD_H = 4.2, 1.4
-USB_W, USB_H = 13.0, 10.0       # USB-C plug overmould clearance (taller than the 7 mm plug: NANO_LIFT is rough)
-NANO_LIFT = 6.0                 # PCB top to the nano's underside on your sockets. User measured ~7.6 mm from the
-                                # PCB's BOTTOM (2026-12-02, rough, unclear if to the nano's underside or top): 7.6 - 1.6.
-                                # If it was to the nano's top, the real value is 4.4 and the cover just has spare room.
+USB_W, USB_H = 13.0, 8.0        # USB-C plug overmould clearance
+NANO_LIFT = 4.4                 # PCB top to the nano's underside on your sockets. User measured ~7.6 mm from the
+                                # nano's top to the PCB's underside (2026-12-02, rough): 7.6 - 1.6 PCB - 1.6 nano.
+                                # The nano's top is then ~1 mm ABOVE the plate top, hence the separate cover.
 NANO_CLEAR = 1.0                # nano cover: gap around the nano (and the OLED holes past its end) and above it
 NANO_SKIN = 1.5                 # nano cover top thickness
 RESET_HOLE = 3.5
