@@ -47,7 +47,7 @@ kicad-cli pcb export pdf --mode-single --mirror --black-and-white --layers Edge.
 
 echo '== case + previews'
 python3 scripts/case.py
-python3 scripts/mount.py > /dev/null
+python3 mount/mount.py > /dev/null
 python3 scripts/preview.py
 python3 scripts/print_a4.py > /dev/null
 python3 scripts/render.py

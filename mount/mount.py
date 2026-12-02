@@ -1,7 +1,7 @@
 """Generic Steelcase Leap V2 mount for any keyboard: clamps to the (leaning) POLE under the arm, nothing touches the pad.
 M5 hardware.
 
-Per arm print: clamp_left + clamp_right, beam, deck. Right arm also: mouse_shelf.  (case/mount_*.stl)
+Per arm print: clamp_left + clamp_right, beam, deck. Right arm also: mouse_shelf.  (mount/*.stl)
   clamp_left/right  two-half clamp around the pole, tilted to match its lean (bolts run across the front and rear walls,
                     2 mm gap closes as you tighten). A wedge on the front gives the beam a vertical mounting face.
   beam              bolts to that face, runs forward UNDER the pad/bracket, rises in front of the pad end
@@ -19,8 +19,9 @@ import os, sys, math
 import numpy as np
 import manifold3d as m3
 from shapely.geometry import Point, Polygon, box
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from case import prism, save, ROOT
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'scripts'))
+from case import prism, save
 
 # --- chair ---------------------------------------------------------------------------------------
 PAD_W, PAD_T, PAD_L = 90.0, 35.0, 245.0   # pad width is only used for the collision check
@@ -223,6 +224,6 @@ if __name__ == '__main__':
              'beam': on_bed(a['beam']), 'deck': deck(), 'mouse_shelf': shelf()}
     for name, man in parts.items():
         flip = name in ('deck', 'mouse_shelf')
-        t = save(man, os.path.join(ROOT, 'case', f'mount_{name}.stl'), mirror_z=flip)
+        t = save(man, os.path.join(HERE, f'{name}.stl'), mirror_z=flip)
         assert t.is_watertight and max(t.extents) < 180, (name, t.is_watertight, t.extents)
         print(f'{name:12s} size={np.round(t.extents, 1).tolist()}')

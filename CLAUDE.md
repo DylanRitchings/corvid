@@ -45,7 +45,8 @@ npx ergogen@4 ergogen -o out --debug     # layout -> out/points, out/outlines (D
 <kicad-python> scripts/check_pcb_sync.py # fails if pcb/ parts no longer match ergogen -> use --reroute
 kicad-cli pcb drc (errors fail the build) / export gerbers + drill / render   # gerbers/*.zip, pcb/renders/*.png
 <kicad-python> scripts/fit_print.py + kicad-cli pcb export pdf   # previews/pcb_fit_a4.pdf (1:1 parts-side print)
-python3 scripts/case.py, mount.py        # case/*.stl (per half: top case, bottom plate, trackpad cover)
+python3 scripts/case.py                  # case/*.stl (per half: top case, bottom plate, trackpad cover)
+python3 mount/mount.py                   # mount/*.stl (armrest mount)
 python3 scripts/preview.py               # previews/layout.png
 python3 scripts/print_a4.py              # previews/layout_a4.pdf (1:1 hand-test printout, trackpad included)
 python3 scripts/render.py                # previews/render_full.png (both halves + keycaps), case_*.png,
@@ -138,7 +139,7 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
 - Geometry: shapely 2D → manifold3d extrude/boolean → trimesh STL. Verify outputs are watertight; render slices
   (see render.py / manifold `.slice(z)`) to check openings line up with footprints.
 
-## Armrest mount (scripts/mount.py → case/mount_*.stl)
+## Armrest mount (mount/: mount.py → mount/*.stl; mount/previews/ are old hand-made images, not regenerated)
 Generic (any keyboard) Steelcase Leap V2 mount, independent of the Corne geometry. Nothing touches the pad: a two-half
 clamp grips the POLE under the arm, a beam runs forward under the pad/bracket and rises in front of the pad end, and a deck
 is bolted on top so the hand hangs over it at pad level (strap slots + 1/4"-20 nut trap for a tripod head; tilt comes
