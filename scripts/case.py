@@ -13,7 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geom import *
 
 BOTTOM_T = 2.0
-PCB_BOT = 10.0                  # 8mm under the PCB: battery + hot-swap sockets
+STANDOFF_H = 8.0                # M2 female-female standoffs between bottom plate and PCB: set to yours (>= 6.5:
+PCB_BOT = BOTTOM_T + STANDOFF_H  # the hot-swap sockets hang 2 mm under the PCB and the battery is 5 mm thick)
 PCB_T = 1.6
 PCB_TOP = PCB_BOT + PCB_T
 PLATE_TOP = PCB_TOP + 5.0       # MX spec: plate top 5mm above PCB top
@@ -23,9 +24,10 @@ CLEAR = 0.5                     # PCB to wall gap
 WALL = 2.6
 SW_HOLE = 14.05
 SW_POCKET = 15.6                # room for switch clips under the plate
-BOSS_R = 3.6
-SCREW_HOLE = 1.8                # M2 self-tapping into plastic (use 3.2 for heat-set inserts)
-SCREW_CLEAR = 2.3
+MOUNT_BOSS_R = 2.6             # top-shell boss from the plate down onto the PCB at each mounting hole (H1..H6)
+BOT_HEAD_H = 1.0                # bottom screw head recess (leaves 1 mm of plate; heads stand 0.4 proud, feet clear them)
+SCREW_HOLE = 1.8                # M2 self-tapping into plastic (cover screws)
+SCREW_CLEAR = 2.3               # M2 clearance (case screws pass through into the standoffs)
 HEAD_D, HEAD_H = 4.2, 1.4
 USB_W, USB_H = 13.0, 8.0        # USB-C plug overmould clearance
 NANO_LIFT = 5.0                 # PCB top to the nano's underside on your sockets: MEASURE yours and set this
@@ -175,15 +177,11 @@ def build(side):
     cavity = board.buffer(CLEAR, join_style=1)
     shell = board.buffer(CLEAR + WALL, join_style=1)
 
-    # screw bosses: centred just outside the wall so they never hit the PCB
-    boss_line = board.buffer(CLEAR + WALL * 0.55, join_style=1)
-    # keep bosses away from the USB / power-switch openings (excluded before picking, so we always get 7)
+    outer = shell
     mcu = fps['MCU1']; sw = fps['T1']; rst = fps['B1']
-    usb_zone = box(mcu[0] - 10, mcu[2] - 10, mcu[1] + 10, mcu[3] + 30)  # also clear of the nano cover's ears
-    sw_zone = box(sw[0] - 30, sw[2] - 8, sw[1] + 30, sw[3] + 8)
-    bosses = boss_points(board, boss_line, 7, avoid=unary_union([usb_zone, sw_zone]))
-    ears = unary_union([b.buffer(BOSS_R, 48) for b in bosses])
-    outer = unary_union([shell, ears]).buffer(0.8, join_style=1).buffer(-0.8, join_style=1)
+    # the case is held together through the PCB's mounting holes: screw up from the bottom plate into an M2
+    # standoff, and down from the plate top through a boss and the PCB into the same standoff
+    mounts = [Point((v[0] + v[1]) / 2, (v[2] + v[3]) / 2) for k, v in fps.items() if k.startswith('H')]
 
     # --- openings -----------------------------------------------------------------
     # The nice!nano sits on top of the PCB under its own cover (plate opening, see covers()).
@@ -216,14 +214,19 @@ def build(side):
         for e in c_ears:
             top += prism(e.buffer(TP_EAR_R, 32).intersection(cavity.buffer(0.3)), PLATE_TOP - PLATE_T - TP_BOSS_H, PLATE_TOP - 0.01)
             top -= prism(e.buffer(SCREW_HOLE / 2, 32), PLATE_TOP - PLATE_T - TP_BOSS_H - 0.01, PLATE_TOP + 1)
-    for b in bosses:
-        top -= prism(b.buffer(SCREW_HOLE / 2, 32), BOTTOM_T - 0.01, PLATE_TOP - 1.2)
+    for m in mounts:
+        if pockets.distance(m) < SCREW_CLEAR / 2 + 0.6:
+            raise SystemExit(f'{side}: mounting hole at {m.x:.1f},{m.y:.1f} is too close to a switch pocket')
+        boss = m.buffer(MOUNT_BOSS_R, 32).difference(pockets.buffer(0.2)).intersection(cavity)
+        top += prism(boss, PCB_TOP, PLATE_TOP - 0.01)
+        top -= prism(m.buffer(SCREW_CLEAR / 2, 32), PCB_TOP - 1, PLATE_TOP + 1)
+        top -= prism(m.buffer(HEAD_D / 2, 32), PLATE_TOP - HEAD_H, PLATE_TOP + 1)
 
     # --- bottom plate ---------------------------------------------------------------
     bot = prism(outer, 0, BOTTOM_T)
-    for b in bosses:
-        bot -= prism(b.buffer(SCREW_CLEAR / 2, 32), -1, BOTTOM_T + 1)
-        bot -= prism(b.buffer(HEAD_D / 2, 32), -1, HEAD_H)
+    for m in mounts:
+        bot -= prism(m.buffer(SCREW_CLEAR / 2, 32), -1, BOTTOM_T + 1)
+        bot -= prism(m.buffer(HEAD_D / 2, 32), -1, BOT_HEAD_H)
     # reset access hole (poke with a paperclip / SIM tool)
     rc = Point((rst[0] + rst[1]) / 2, (rst[2] + rst[3]) / 2)
     bot -= prism(rc.buffer(RESET_HOLE / 2, 32), -1, BOTTOM_T + 1)
@@ -243,6 +246,9 @@ def build(side):
     else:
         raise SystemExit(f'{side}: battery bay {BAT_L} x {BAT_W} does not fit')
     bc = c
+    for m in mounts:
+        if bat_in.buffer(1.2).distance(m) < 3:
+            raise SystemExit(f'{side}: mounting hole at {m.x:.1f},{m.y:.1f} hits the battery bay')
     bat_wall = bat_in.buffer(1.2, join_style=2).difference(bat_in)
     # gap in the wall facing the connector for the leads
     gap_x = bat_in.bounds[2] if side == 'l' else bat_in.bounds[0] - 1.3
@@ -255,7 +261,7 @@ def build(side):
     minx, miny, maxx, maxy = inner.bounds
     for tgt in [(minx, maxy), (minx, miny), (maxx, maxy), (maxx, miny)]:
         cands = [inner.exterior.interpolate(inner.exterior.length * i / 300) for i in range(300)]
-        cands = [q for q in cands if q.distance(rc) > 7]
+        cands = [q for q in cands if q.distance(rc) > 7 and all(q.distance(m) > 8 for m in mounts)]
         feet.append(min(cands, key=lambda q: (q.x - tgt[0]) ** 2 + (q.y - tgt[1]) ** 2))
     for f in feet:
         bot -= prism(f.buffer(5.3, 48), -1, 0.8)
@@ -264,7 +270,7 @@ def build(side):
     # board centroid as the battery bay, electronics, reset hole and feet allow (balance on the mount)
     mag_r = max(MAG_RECESS_D / 2, MAG_RING_D / 2 + MAG_LIP_W)
     keepout = unary_union([bat_in.buffer(1.2 + 1), elec.buffer(1), rc.buffer(RESET_HOLE / 2 + 1)]
-                          + [f.buffer(5.3 + 1) for f in feet])
+                          + [f.buffer(5.3 + 1) for f in feet] + [m.buffer(HEAD_D / 2 + 1) for m in mounts])
     room = cavity.buffer(-(mag_r + 0.5)).difference(keepout.buffer(mag_r))
     if room.is_empty:
         raise SystemExit(f'{side}: no room for a {2 * mag_r:.0f} mm MagSafe recess')
@@ -282,7 +288,7 @@ def build(side):
             posts.append(Point(c.x + p['x'], c.y + p['y']))
     pad_shapes = [box(*p) for p in fp_data(side)['pads']]
     pads = unary_union(pad_shapes)
-    avoid = unary_union([bat_in.buffer(3), elec.buffer(1), mag_ring])
+    avoid = unary_union([bat_in.buffer(3), elec.buffer(1), mag_ring] + [m.buffer(10) for m in mounts])
     good = []
     for c in posts:
         circ = c.buffer(POST_R)
@@ -292,8 +298,8 @@ def build(side):
     for g in good:
         bot += prism(g.buffer(POST_R, 24), BOTTOM_T - 0.01, PCB_BOT)
 
-    meta = dict(bosses=len(bosses), posts=len(good), feet=len(feet),
-                magsafe_off_centre_mm=round(mc.distance(board.centroid), 1))
+    meta = dict(mounts=len(mounts), posts=len(good), feet=len(feet),
+                magsafe_off_centre_mm=round(mc.distance(board.centroid), 1), magsafe_at=(round(mc.x, 1), round(mc.y, 1)))
     return top, bot, meta
 
 

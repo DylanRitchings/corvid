@@ -102,29 +102,34 @@ generated output or reference image, add its step to build.sh. `README 2.md` is 
 ## Case (scripts/case.py) — key parameters at the top of the file
 - Z stack: bottom plate 0–2, space under PCB 2–10 (battery + hot-swap sockets), PCB 10–11.6,
   plate top 16.6 (MX: 5 mm above PCB). Plate 1.5 mm at switch clips + 2 mm ribs between switches.
-- `PCB_BOT`, `SW_HOLE` 14.05, `SW_POCKET` 15.6, `WALL` 2.6, `CLEAR` 0.5,
+- `STANDOFF_H` 8 (user's M2 F-F standoffs; `PCB_BOT` = BOTTOM_T + it), `SW_HOLE` 14.05, `SW_POCKET` 15.6, `WALL` 2.6, `CLEAR` 0.5,
   `SCREW_HOLE` 1.8 (M2 self-tap; 3.2 for heat-set inserts), `NANO_LIFT` (PCB top to nano underside, measure).
 - Nano cover (`NANO_*`, `nano_geom`, `covers`, `build_cover(side, 'nano')`): opening = nano + OLED holes + 1 mm,
   clipped to the cavity; cover top = PCB_TOP + NANO_LIFT + 1.6 + 1 + skin (~4 mm above the plate). Two ears
   (farthest-point picked, may stand on the case wall, clear of keycaps, trackpad cover and the USB slot), M2 × 6.
   `usb_cut` slots both the wall and the cover end wall around the receptacle (under the nano, z PCB_TOP + NANO_LIFT − 1.6).
-  Case bosses exclude a zone around the MCU so they never meet the cover ears.
+- Case fixing (user's choice: plain through-holes + bolts + their standoffs, no self-tap/inserts): PCB mounting
+  holes `mount1..6` (`mounthole` footprint, 2.2 mm, 4.8 mm plated ring, no net) placed in config.yaml at key
+  corners clear of clip pockets (>= 1.9 mm), pads (>= 3 mm), battery bay, electronics, covers and the MagSafe
+  puck (that's why mount4 isn't top-right). case.py reads H* from footprints.json: top-shell boss (r 2.6, clipped
+  by pockets) from PCB top to plate + M2 clearance hole + head counterbore in the plate; bottom plate through-hole
+  + 1 mm head recess. Fails the build if a hole hits a pocket or the battery bay; feet/MagSafe/posts avoid them.
+  No outside screw ears any more.
 - Battery bay `BAT_L/BAT_W` 53 × 36 (503450, ~1000 mAh, max 5 mm thick: sockets hang to ~z 8). Starts centred
   between index_home and inner_bottom and slides toward the outer columns until it fits the cavity (the
   notch under the trackpad area blocks the inner end); fails the build if it can't fit.
 - MagSafe mount (`MAG_*`): 57 mm × 1 mm puck recess on the bottom plate's underside + a lip inside locating a
   stick-on magnet ring over it (1 mm plastic between). Auto-placed nearest the board centroid clear of battery bay,
-  electronics, reset hole and feet; PCB posts avoid the ring annulus but may stand inside its 44 mm hole.
+  electronics, reset hole, feet and mounting holes; PCB posts avoid the ring annulus but may stand inside its 44 mm hole.
 - Top shell: plate with trackpad + nano openings (covers on top), USB-C slot in the top wall above the PCB, power-switch slot in the inner wall,
-  7 screw bosses as "ears" outside the wall (farthest-point picked, with the USB / power-switch zones excluded
-  BEFORE picking so the count stays 7). Exported flipped (plate on bed).
+  bosses + counterbored through-holes at the 6 PCB mounting holes. Exported flipped (plate on bed).
 - Trackpad (`TP_*`, `tp_geom`, `build_cover`): separate raised cover `case/*_trackpad_cover.stl` (exported
   flipped, skin on the bed). Surface `TP_RAISE` 9 mm above the plate (caps ~13.5), skin `TP_SKIN` 1.0 (Azoteq:
   0.2–1.2 mm), walls 1.6, two full-height screw ears (top/bottom sides, 6 mm in from the inner-column end),
   M2 × 12 from the top into `TP_BOSS_H` bosses under the plate. Shell has an opening = module + 0.3 for the wires.
   Cover-to-keycap gap is ~2.1 mm (why `tp_x` uses 3.5 mm); keep it >= 1.5 if you move things.
 - Bottom plate: reset poke hole, battery bay, PCB support posts (auto-placed away from
-  pads), 4 rubber-feet recesses, countersunk screw holes.
+  pads and the mounts), 4 rubber-feet recesses, through-holes + head recesses for the standoff screws.
 - Footprint positions come from out/footprints.json (right = mirrored) — if you move parts in config.yaml, re-run export_fp.py.
 - Fits a Bambu A1 mini (180 mm bed) one part per plate: parts are ~174 × 156 mm. Keep them under 180.
 - Geometry: shapely 2D → manifold3d extrude/boolean → trimesh STL. Verify outputs are watertight; render slices

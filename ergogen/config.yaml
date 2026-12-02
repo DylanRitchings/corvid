@@ -355,3 +355,12 @@ pcbs:
           side: F
           from: VCC_RIGHT
           to: TP_VCC
+      # M2 mounting holes: M2 x 8 standoff under the PCB, screws from the bottom plate and from the top (through a
+      # boss in the top shell). Spots picked clear of switch clip pockets (>= 1.9 mm), pads (>= 3 mm), the battery
+      # bay, the electronics and the covers; case.py re-checks them and fails the build if one collides.
+      mount1: {what: mounthole, asym: source, where: {ref: matrix_outer_bottom, shift: [9, 9.4]}}
+      mount2: {what: mounthole, asym: source, where: {ref: matrix_outer_fn, shift: [9.5, -8.8]}}
+      mount3: {what: mounthole, asym: source, where: {ref: matrix_ring_top, shift: [9.9, -7]}}
+      mount4: {what: mounthole, asym: source, where: {ref: matrix_ring_bottom, shift: [8.9, -9.9]}}  # not top-right: MagSafe puck there
+      mount5: {what: mounthole, asym: source, where: {ref: matrix_index_bottom, shift: [7.3, -28.4]}}
+      mount6: {what: mounthole, asym: source, where: {ref: matrix_inner_bottom, shift: [51.75, -5.5]}}

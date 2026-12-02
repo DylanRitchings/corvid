@@ -13,7 +13,7 @@ Optional **Azoteq TPS43 trackpad** (40 × 43 mm, with gestures) on either or bot
 | `pcb/reversible.kicad_pcb` | **One reversible PCB for both halves**, routed, DRC clean. Order 5 and use them for either side. |
 | `gerbers/reversible_gerbers.zip` | Gerbers + drill files to upload to the fab (2 layers, 1.6 mm) |
 | `case/*_top_case.stl` | Top shell with the switch plate built in. It's already flipped so you print it plate-down. |
-| `case/*_bottom_plate.stl` | Bottom plate with PCB support posts, screw countersinks and recesses for rubber feet |
+| `case/*_bottom_plate.stl` | Bottom plate with PCB support posts, screw holes for the standoffs and recesses for rubber feet |
 | `SHOPPING.md` | Shopping list with estimated prices (everything except filament) |
 | `case/*_trackpad_cover.stl` | Raised trackpad cover (only if you fit a trackpad on that half). Flipped: print it skin-down. |
 | `ergogen/config.yaml` | Source layout |
@@ -99,7 +99,9 @@ solder the header from the top. Wire by the printed names: some modules swap GND
 | 2 | JST-PH 2.0 side-entry (S2B-PH-K) connectors |
 | 2 | LiPo batteries up to 50 × 34 × **5 mm thick** with JST-PH plug, e.g. 503450 (~1000 mAh); smaller cells fit too. Nothing thicker than 5 mm: the hot-swap sockets sit just above. **Check the plug polarity** against the + mark on the silkscreen. |
 | 2 | 6×6 mm low-profile SMD tactile switch (reset), Alps SKQG footprint |
-| 14 | M2 × 8–10 mm self-tapping screws (case) |
+| 12 | M2 × 8 mm female-female standoffs (6 per half, PCB to bottom plate; other lengths ≥ 6.5 mm work, set `STANDOFF_H`) |
+| 12 | M2 × 8 machine screws, pan/cheese/low head ≤ 4 mm wide × 1.4 mm tall (from the plate top into the standoffs) |
+| 12 | M2 × 4–5 machine screws, same heads (from the bottom plate into the standoffs) |
 | 2 per trackpad | M2 × 12 self-tapping pan/cheese-head screws (trackpad cover) |
 | 4 | M2 × 6 self-tapping pan/cheese-head screws (nano covers) |
 | 8 | 10 mm round rubber bumpons |
@@ -116,6 +118,11 @@ solder the header from the top. Wire by the printed names: some modules swap GND
   - posts that support the PCB
   - recesses for the rubber feet
   - a MagSafe mount: a 57 mm, 1 mm deep recess underneath that the MagSafe puck seats in, and a lip on the inside that locates a stick-on MagSafe magnet ring directly above it, with 1 mm of plastic in between. Stick the ring inside the lip before you close the case. If your ring or puck is a different size, change `MAG_*` in `scripts/case.py`.
+- **Assembly:** the case is bolted together through the PCB's six M2 mounting holes (H1–H6, plated rings, no net).
+  Screw a standoff onto the bottom plate at each hole (M2 × 4–5 from underneath, heads in shallow recesses), lay the
+  PCB on the standoffs, put the top shell on, and screw M2 × 8 down through the counterbored holes in the plate
+  (between the switches, under the keycaps) and the bosses below them into the standoffs. All holes in the prints are
+  plain through-holes: no self-tapping or inserts. Fit the screws before the keycaps on those corners.
 - Both top shells have the trackpad opening and the cover's two screw bosses, whether or not you fit a pad. On a half without one, print the cover anyway as a blank (or leave the opening).
 - The power switch is in a slot on the inner wall. Use a fingernail or toothpick to slide it.
 - Print the top shell plate-down and the bottom plate flat. No supports are needed.

@@ -86,7 +86,10 @@ Ignore the empty copy of each footprint on the top side.
 
 - [ ] **Print one top shell first** and check the key switches fit the holes before printing everything.
 - [ ] Check the battery fits its bay (max 5 mm thick, 50 × 34 mm).
-- [ ] M2 self-tapping screws: 14 for the case, 4 × 12 mm for the trackpad covers and 4 × 6 mm for the nano covers.
+- [ ] **Case bolts (per half):** 6 M2 × 8 standoffs screwed to the bottom plate (M2 × 4–5 from below), PCB on top,
+      then the top shell, then 6 M2 × 8 screws down through the plate into the standoffs. If your standoffs are not
+      8 mm, set `STANDOFF_H` in `scripts/case.py` and re-run before printing.
+- [ ] M2 self-tapping screws for the covers only: 4 × 12 mm (trackpad covers) and 4 × 6 mm (nano covers).
 - [ ] Rubber feet in the four recesses on each half.
 
 ## 6b. OLED display (optional, later)

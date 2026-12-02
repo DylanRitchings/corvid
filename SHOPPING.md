@@ -26,7 +26,9 @@ Notes for each numbered item are under its table.
 3. Qty is what the build needs; shops sell 3–7 in packs (usually 10+), so buy a pack if you have none, and
    skip any you already have. 5 = power, 6 = battery, 7 = reset (Alps SKQG footprint).
 4. Max 50 × 34 × **5 mm thick**; smaller fits. **Check plug polarity** vs the + on the silkscreen.
-5. 14 × M2 × 8–10 (case) + 4 × M2 × 12 pan/cheese head (trackpad covers) + 4 × M2 × 6 pan/cheese head (nano covers).
+5. Self-tapping, covers only: 4 × M2 × 12 pan/cheese head (trackpad covers) + 4 × M2 × 6 pan/cheese head (nano covers).
+   The case itself bolts together with 12 M2 × 8 female-female standoffs, 12 M2 × 8 and 12 M2 × 4–5 machine screws
+   (heads ≤ 4 mm wide, ≤ 1.4 mm tall). The user already has standoffs from previous builds; check their length.
 
 ## Trackpads (both halves; halve for one)
 
