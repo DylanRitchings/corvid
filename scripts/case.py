@@ -269,7 +269,8 @@ def build(side):
         bot += prism(g.buffer(POST_R, 24), BOTTOM_T - 0.01, PCB_BOT)
 
     meta = dict(mounts=len(mounts), posts=len(good), feet=len(feet),
-                magsafe_off_centre_mm=round(mc.distance(board.centroid), 1), magsafe_at=(round(mc.x, 1), round(mc.y, 1)))
+                magsafe_off_centre_mm=round(mc.distance(board.centroid), 1), magsafe_at=(round(mc.x, 1), round(mc.y, 1)),
+                battery=tuple(round(v, 2) for v in bat_in.bounds))
     return top, bot, meta
 
 
