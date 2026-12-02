@@ -45,7 +45,7 @@ npx ergogen@4 ergogen -o out --debug     # layout -> out/points, out/outlines (D
 <kicad-python> scripts/check_pcb_sync.py # fails if pcb/ parts no longer match ergogen -> use --reroute
 kicad-cli pcb drc (errors fail the build) / export gerbers + drill / render   # gerbers/*.zip, pcb/renders/*.png
 <kicad-python> scripts/fit_print.py + kicad-cli pcb export pdf   # previews/pcb_fit_a4.pdf (1:1 parts-side print)
-python3 scripts/case.py, mount.py        # case/*.stl (per half: top case, bottom plate, trackpad + nano covers)
+python3 scripts/case.py, mount.py        # case/*.stl (per half: top case, bottom plate, trackpad cover)
 python3 scripts/preview.py               # previews/layout.png
 python3 scripts/print_a4.py              # previews/layout_a4.pdf (1:1 hand-test printout, trackpad included)
 python3 scripts/render.py                # previews/render_full.png (both halves + keycaps), case_*.png,
